@@ -9,16 +9,6 @@ import {
   Layers,
   ArrowRight,
   CheckCircle2,
-  Calendar,
-  Bed,
-  Gauge,
-  Lock,
-  Activity,
-  DollarSign,
-  FileText,
-  Sliders,
-  Server,
-  TrendingUp,
 } from "lucide-react";
 import { useReducedMotion } from "@/lib/reduced-motion";
 
@@ -97,7 +87,7 @@ const SERVICES_DATA: ServiceData[] = [
     description:
       "Modern Next.js 14 websites with server-side rendering, semantic schema markup (Hotel, LodgingBusiness, LocalBusiness), and optimized asset pipelines that score 95+ across all Google Core Web Vitals.",
     metrics: [
-      { label: "Lighthouse audit", value: "98–100" },
+      { label: "Lighthouse audit", value: "98-100" },
       { label: "Time to first byte", value: "< 45ms" },
       { label: "Schema markup", value: "Rich snippets" },
     ],
@@ -137,7 +127,7 @@ const SERVICES_DATA: ServiceData[] = [
 /* ═════════════════════════════════════════════════════
    ARTIFACT 1: Direct Booking Engine Simulator
    ═════════════════════════════════════════════════════ */
-function DirectBookingArtifact() {
+function DirectBookingArtifact({ shouldReduceMotion }: { shouldReduceMotion: boolean }) {
   const [roomType, setRoomType] = useState<"deluxe" | "villa">("deluxe");
   const [nights, setNights] = useState<number>(2);
 
@@ -150,7 +140,6 @@ function DirectBookingArtifact() {
   const stayTotal = currentRoom.rate * nights;
   const otaLoss = Math.round(stayTotal * 0.18);
   const directPocket = otaLoss;
-  const annualSaved = otaLoss * 180; // Assuming 180 nights booked direct
 
   return (
     <div className="space-y-4">
@@ -173,7 +162,7 @@ function DirectBookingArtifact() {
             <button
               type="button"
               onClick={() => setRoomType("deluxe")}
-              className={`py-1.5 px-2 rounded text-xs font-medium transition-colors ${
+              className={`py-1.5 px-2 rounded text-xs font-medium transition-all duration-200 cursor-pointer ${
                 roomType === "deluxe"
                   ? "bg-card dark:bg-[#1E2028] text-text-primary shadow-2xs border border-border dark:border-white/10"
                   : "text-text-secondary hover:text-text-primary"
@@ -184,7 +173,7 @@ function DirectBookingArtifact() {
             <button
               type="button"
               onClick={() => setRoomType("villa")}
-              className={`py-1.5 px-2 rounded text-xs font-medium transition-colors ${
+              className={`py-1.5 px-2 rounded text-xs font-medium transition-all duration-200 cursor-pointer ${
                 roomType === "villa"
                   ? "bg-card dark:bg-[#1E2028] text-text-primary shadow-2xs border border-border dark:border-white/10"
                   : "text-text-secondary hover:text-text-primary"
@@ -203,7 +192,7 @@ function DirectBookingArtifact() {
                 key={n}
                 type="button"
                 onClick={() => setNights(n)}
-                className={`flex-1 py-1.5 rounded text-xs font-mono transition-colors ${
+                className={`flex-1 py-1.5 rounded text-xs font-mono transition-all duration-200 cursor-pointer ${
                   nights === n
                     ? "bg-card dark:bg-[#1E2028] text-text-primary shadow-2xs border border-border dark:border-white/10 font-semibold"
                     : "text-text-secondary hover:text-text-primary"
@@ -220,9 +209,15 @@ function DirectBookingArtifact() {
       <div className="rounded-lg p-3.5 bg-surface/40 dark:bg-[#0D0E12] border border-border/80 dark:border-white/[0.06] space-y-2.5">
         <div className="flex items-center justify-between text-xs">
           <span className="text-text-secondary">{currentRoom.name} ({nights} nights)</span>
-          <span className="font-mono text-text-primary font-medium tabular-nums">
+          <motion.span
+            key={`${roomType}-${nights}-total`}
+            initial={{ opacity: shouldReduceMotion ? 1 : 0.4, y: shouldReduceMotion ? 0 : 2 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+            className="font-mono text-text-primary font-medium tabular-nums"
+          >
             ₹{stayTotal.toLocaleString("en-IN")}
-          </span>
+          </motion.span>
         </div>
 
         <div className="flex items-center justify-between text-xs">
@@ -230,9 +225,15 @@ function DirectBookingArtifact() {
             <span className="w-1.5 h-1.5 rounded-full bg-red-400" />
             Typical OTA cut (18% commission)
           </span>
-          <span className="font-mono text-red-500/90 dark:text-red-400 tabular-nums">
+          <motion.span
+            key={`${roomType}-${nights}-ota`}
+            initial={{ opacity: shouldReduceMotion ? 1 : 0.4, y: shouldReduceMotion ? 0 : 2 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+            className="font-mono text-red-500/90 dark:text-red-400 tabular-nums"
+          >
             -₹{otaLoss.toLocaleString("en-IN")}
-          </span>
+          </motion.span>
         </div>
 
         <div className="pt-2 border-t border-border/60 dark:border-white/[0.06] flex items-center justify-between">
@@ -240,9 +241,15 @@ function DirectBookingArtifact() {
             <CheckCircle2 size={13} />
             Direct guest retention
           </span>
-          <span className="font-mono text-sm font-semibold text-emerald-600 dark:text-emerald-400 tabular-nums">
+          <motion.span
+            key={`${roomType}-${nights}-pocket`}
+            initial={{ opacity: shouldReduceMotion ? 1 : 0.4, y: shouldReduceMotion ? 0 : 2 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+            className="font-mono text-sm font-semibold text-emerald-600 dark:text-emerald-400 tabular-nums"
+          >
             +₹{directPocket.toLocaleString("en-IN")} saved
-          </span>
+          </motion.span>
         </div>
       </div>
 
@@ -267,7 +274,7 @@ function DirectBookingArtifact() {
 /* ═════════════════════════════════════════════════════
    ARTIFACT 2: Custom PMS Live Matrix Grid
    ═════════════════════════════════════════════════════ */
-function PMSMatrixArtifact() {
+function PMSMatrixArtifact({ shouldReduceMotion }: { shouldReduceMotion: boolean }) {
   const [selectedRoom, setSelectedRoom] = useState<string>("101");
 
   const rooms = [
@@ -319,6 +326,25 @@ function PMSMatrixArtifact() {
 
   const active = rooms.find((r) => r.id === selectedRoom) || rooms[0];
 
+  const roomGridVariants = {
+    hidden: { opacity: 0 },
+    visible: {
+      opacity: 1,
+      transition: {
+        staggerChildren: 0.05,
+      },
+    },
+  };
+
+  const roomCardVariants = {
+    hidden: { opacity: 0, y: 8 },
+    visible: {
+      opacity: 1,
+      y: 0,
+      transition: { duration: 0.28, ease: [0.22, 1, 0.36, 1] },
+    },
+  };
+
   return (
     <div className="space-y-4">
       {/* Front-Desk Matrix Header */}
@@ -332,66 +358,95 @@ function PMSMatrixArtifact() {
         <span className="text-[11px] font-mono text-text-muted">Live Folio Sync</span>
       </div>
 
-      {/* Interactive Room Grid */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+      {/* Interactive Room Grid with Staggered Entrance */}
+      <motion.div
+        variants={shouldReduceMotion ? undefined : roomGridVariants}
+        initial="hidden"
+        animate="visible"
+        className="grid grid-cols-2 sm:grid-cols-4 gap-2"
+      >
         {rooms.map((r) => {
           const isSelected = r.id === selectedRoom;
           return (
-            <button
+            <motion.button
               key={r.id}
               type="button"
+              variants={shouldReduceMotion ? undefined : roomCardVariants}
+              whileHover={
+                shouldReduceMotion
+                  ? {}
+                  : { y: -2, transition: { duration: 0.18, ease: [0.22, 1, 0.36, 1] } }
+              }
+              whileTap={shouldReduceMotion ? {} : { scale: 0.98 }}
               onClick={() => setSelectedRoom(r.id)}
-              className={`p-2.5 rounded-lg border text-left transition-all cursor-pointer ${
+              className={`p-2.5 rounded-lg border text-left cursor-pointer relative transition-[background-color,border-color,box-shadow] duration-250 ${
                 isSelected
-                  ? "bg-card dark:bg-[#1A1C24] border-accent/70 shadow-2xs ring-1 ring-accent/30"
-                  : "bg-surface/50 dark:bg-white/[0.03] border-border/70 dark:border-white/[0.06] hover:border-border dark:hover:border-white/15"
+                  ? "bg-card dark:bg-[#1A1C24] border-accent shadow-2xs ring-1 ring-accent/35"
+                  : "bg-surface/50 dark:bg-white/[0.03] border-border/70 dark:border-white/[0.06] hover:border-accent/30 hover:bg-surface/80 dark:hover:bg-white/[0.05]"
               }`}
             >
               <div className="flex items-center justify-between gap-1 mb-1">
                 <span className="font-mono text-xs font-semibold text-text-primary">
                   {r.id}
                 </span>
-                <span className={`w-1.5 h-1.5 rounded-full ${r.statusColor}`} />
+                <span className={`w-1.5 h-1.5 rounded-full transition-opacity duration-200 ${r.statusColor}`} />
               </div>
               <div className="text-[11px] text-text-secondary truncate font-medium">
                 {r.guest}
               </div>
-              <div className={`text-[10px] font-mono mt-0.5 ${r.statusText}`}>
+              <div className={`text-[10px] font-mono mt-0.5 transition-colors duration-200 ${r.statusText}`}>
                 {r.status}
               </div>
-            </button>
+            </motion.button>
           );
         })}
-      </div>
+      </motion.div>
 
-      {/* Selected Room Folio Inspector */}
-      <div className="rounded-lg p-3.5 bg-surface/40 dark:bg-[#0D0E12] border border-border/80 dark:border-white/[0.06] space-y-2">
-        <div className="flex items-center justify-between text-xs pb-2 border-b border-border/60 dark:border-white/[0.06]">
-          <span className="font-semibold text-text-primary">
-            {active.name} · {active.type}
-          </span>
-          <span className={`text-[11px] font-mono font-medium ${active.statusText}`}>
-            {active.status}
-          </span>
-        </div>
+      {/* Selected Room Folio Inspector with Smooth Coordinated Transitions */}
+      <div className="rounded-lg p-3.5 bg-surface/40 dark:bg-[#0D0E12] border border-border/80 dark:border-white/[0.06] overflow-hidden min-h-[110px]">
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={active.id}
+            initial={{ opacity: 0, y: shouldReduceMotion ? 0 : 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: shouldReduceMotion ? 0 : -6 }}
+            transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+            className="space-y-2"
+          >
+            <div className="flex items-center justify-between text-xs pb-2 border-b border-border/60 dark:border-white/[0.06]">
+              <span className="font-semibold text-text-primary">
+                {active.name} · {active.type}
+              </span>
+              <span className={`text-[11px] font-mono font-medium px-2 py-0.5 rounded bg-surface/80 dark:bg-white/[0.04] border border-border/50 dark:border-white/[0.08] ${active.statusText}`}>
+                {active.status}
+              </span>
+            </div>
 
-        <div className="grid grid-cols-2 gap-2 text-xs pt-0.5">
-          <div>
-            <span className="text-[10px] font-mono text-text-muted block">Guest Folio</span>
-            <span className="text-text-primary font-medium">{active.guest}</span>
-          </div>
-          <div>
-            <span className="text-[10px] font-mono text-text-muted block">Operational State</span>
-            <span className="text-text-secondary">{active.timing}</span>
-          </div>
-        </div>
+            <div className="grid grid-cols-2 gap-2 text-xs pt-0.5">
+              <div>
+                <span className="text-[10px] font-mono text-text-muted block">Guest Folio</span>
+                <span className="text-text-primary font-medium">{active.guest}</span>
+              </div>
+              <div>
+                <span className="text-[10px] font-mono text-text-muted block">Operational State</span>
+                <span className="text-text-secondary">{active.timing}</span>
+              </div>
+            </div>
 
-        <div className="pt-2 flex items-center justify-between text-xs border-t border-border/40 dark:border-white/[0.04]">
-          <span className="text-text-muted font-mono text-[11px]">Billed Revenue (with GST)</span>
-          <span className="font-mono text-xs font-semibold text-text-primary">
-            {active.bill}
-          </span>
-        </div>
+            <div className="pt-2 flex items-center justify-between text-xs border-t border-border/40 dark:border-white/[0.04]">
+              <span className="text-text-muted font-mono text-[11px]">Billed Revenue (with GST)</span>
+              <motion.span
+                key={active.bill}
+                initial={{ opacity: shouldReduceMotion ? 1 : 0.4, y: shouldReduceMotion ? 0 : 2 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                className="font-mono text-xs font-semibold text-text-primary"
+              >
+                {active.bill}
+              </motion.span>
+            </div>
+          </motion.div>
+        </AnimatePresence>
       </div>
     </div>
   );
@@ -400,7 +455,7 @@ function PMSMatrixArtifact() {
 /* ═════════════════════════════════════════════════════
    ARTIFACT 3: Lighthouse Speed & SEO Audit Ring
    ═════════════════════════════════════════════════════ */
-function PerformanceArtifact() {
+function PerformanceArtifact({ shouldReduceMotion }: { shouldReduceMotion: boolean }) {
   const scores = [
     { label: "Performance", score: 99 },
     { label: "Accessibility", score: 100 },
@@ -421,9 +476,9 @@ function PerformanceArtifact() {
         <span className="text-[11px] font-mono text-emerald-500 font-semibold">100% Passed</span>
       </div>
 
-      {/* 4 Circular Gauges */}
+      {/* 4 Circular Gauges with Smooth Stroke Dashoffset Reveal */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-        {scores.map((s) => (
+        {scores.map((s, idx) => (
           <div
             key={s.label}
             className="p-3 rounded-lg bg-surface/50 dark:bg-white/[0.03] border border-border/70 dark:border-white/[0.06] flex flex-col items-center justify-center text-center"
@@ -439,21 +494,36 @@ function PerformanceArtifact() {
                   strokeWidth="3"
                   fill="none"
                 />
-                <circle
+                <motion.circle
                   cx="18"
                   cy="18"
                   r="15"
                   className="stroke-emerald-500"
                   strokeWidth="3"
                   strokeDasharray={94}
-                  strokeDashoffset={94 - (94 * s.score) / 100}
+                  initial={{ strokeDashoffset: shouldReduceMotion ? 94 - (94 * s.score) / 100 : 94 }}
+                  animate={{ strokeDashoffset: 94 - (94 * s.score) / 100 }}
+                  transition={{
+                    duration: shouldReduceMotion ? 0 : 0.65,
+                    delay: shouldReduceMotion ? 0 : 0.05 + idx * 0.05,
+                    ease: [0.22, 1, 0.36, 1],
+                  }}
                   strokeLinecap="round"
                   fill="none"
                 />
               </svg>
-              <span className="absolute font-mono text-xs font-bold text-text-primary">
+              <motion.span
+                initial={{ opacity: shouldReduceMotion ? 1 : 0, scale: shouldReduceMotion ? 1 : 0.85 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{
+                  duration: shouldReduceMotion ? 0 : 0.3,
+                  delay: shouldReduceMotion ? 0 : 0.15 + idx * 0.05,
+                  ease: [0.22, 1, 0.36, 1],
+                }}
+                className="absolute font-mono text-xs font-bold text-text-primary"
+              >
                 {s.score}
-              </span>
+              </motion.span>
             </div>
             <span className="text-[11px] text-text-secondary font-medium">
               {s.label}
@@ -488,7 +558,7 @@ function PerformanceArtifact() {
 /* ═════════════════════════════════════════════════════
    ARTIFACT 4: Custom SaaS Architecture Matrix
    ═════════════════════════════════════════════════════ */
-function SaaSArchitectureArtifact() {
+function SaaSArchitectureArtifact({ shouldReduceMotion }: { shouldReduceMotion: boolean }) {
   const [activeRole, setActiveRole] = useState<"owner" | "staff" | "guest">("owner");
 
   const roles = {
@@ -546,7 +616,7 @@ function SaaSArchitectureArtifact() {
             key={r}
             type="button"
             onClick={() => setActiveRole(r)}
-            className={`py-1.5 px-2 rounded text-xs font-mono capitalize transition-colors ${
+            className={`py-1.5 px-2 rounded text-xs font-mono capitalize cursor-pointer transition-all duration-200 ${
               activeRole === r
                 ? "bg-card dark:bg-[#1E2028] text-text-primary shadow-2xs border border-border dark:border-white/10 font-semibold"
                 : "text-text-secondary hover:text-text-primary"
@@ -557,21 +627,32 @@ function SaaSArchitectureArtifact() {
         ))}
       </div>
 
-      {/* Permissions & Security Topology */}
-      <div className="rounded-lg p-3.5 bg-surface/40 dark:bg-[#0D0E12] border border-border/80 dark:border-white/[0.06] space-y-2.5">
-        <div className="flex items-center justify-between text-xs pb-2 border-b border-border/60 dark:border-white/[0.06]">
-          <span className="font-semibold text-text-primary">{current.title}</span>
-          <span className="text-[10px] font-mono text-accent">{current.badge}</span>
-        </div>
-
-        <div className="space-y-1.5 pt-0.5">
-          {current.permissions.map((perm) => (
-            <div key={perm} className="flex items-center gap-2 text-xs text-text-secondary">
-              <CheckCircle2 size={12} className="text-accent shrink-0" />
-              <span>{perm}</span>
+      {/* Permissions & Security Topology with Smooth Crossfade */}
+      <div className="rounded-lg p-3.5 bg-surface/40 dark:bg-[#0D0E12] border border-border/80 dark:border-white/[0.06] overflow-hidden min-h-[140px]">
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={activeRole}
+            initial={{ opacity: 0, y: shouldReduceMotion ? 0 : 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: shouldReduceMotion ? 0 : -6 }}
+            transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+            className="space-y-2.5"
+          >
+            <div className="flex items-center justify-between text-xs pb-2 border-b border-border/60 dark:border-white/[0.06]">
+              <span className="font-semibold text-text-primary">{current.title}</span>
+              <span className="text-[10px] font-mono text-accent">{current.badge}</span>
             </div>
-          ))}
-        </div>
+
+            <div className="space-y-1.5 pt-0.5">
+              {current.permissions.map((perm) => (
+                <div key={perm} className="flex items-center gap-2 text-xs text-text-secondary">
+                  <CheckCircle2 size={12} className="text-accent shrink-0" />
+                  <span>{perm}</span>
+                </div>
+              ))}
+            </div>
+          </motion.div>
+        </AnimatePresence>
       </div>
     </div>
   );
@@ -589,6 +670,74 @@ export function Services() {
     [activeId]
   );
 
+  // Staggered entrance variants for left-side cards
+  const cardContainerVariants = {
+    hidden: { opacity: 0 },
+    visible: {
+      opacity: 1,
+      transition: {
+        staggerChildren: 0.07,
+        delayChildren: 0.1,
+      },
+    },
+  };
+
+  const cardItemVariants = {
+    hidden: { opacity: 0, y: shouldReduceMotion ? 0 : 14 },
+    visible: {
+      opacity: 1,
+      y: 0,
+      transition: {
+        duration: 0.45,
+        ease: [0.22, 1, 0.36, 1],
+      },
+    },
+  };
+
+  // Coordinated right panel variants with blur-to-sharp reveal
+  const rightPanelContainerVariants = {
+    initial: {
+      opacity: 0,
+      y: shouldReduceMotion ? 0 : 12,
+      filter: shouldReduceMotion ? "none" : "blur(4px)",
+    },
+    animate: {
+      opacity: 1,
+      y: 0,
+      filter: "blur(0px)",
+      transition: {
+        duration: 0.4,
+        ease: [0.22, 1, 0.36, 1],
+        staggerChildren: 0.06,
+        delayChildren: 0.04,
+      },
+    },
+    exit: {
+      opacity: 0,
+      y: shouldReduceMotion ? 0 : -10,
+      filter: shouldReduceMotion ? "none" : "blur(4px)",
+      transition: {
+        duration: 0.22,
+        ease: [0.22, 1, 0.36, 1],
+      },
+    },
+  };
+
+  const rightPanelItemVariants = {
+    initial: {
+      opacity: 0,
+      y: shouldReduceMotion ? 0 : 8,
+    },
+    animate: {
+      opacity: 1,
+      y: 0,
+      transition: {
+        duration: 0.35,
+        ease: [0.22, 1, 0.36, 1],
+      },
+    },
+  };
+
   return (
     <section
       id="services"
@@ -600,7 +749,7 @@ export function Services() {
           initial={{ opacity: 0, y: shouldReduceMotion ? 0 : 14 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.25 }}
-          transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
+          transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
           className="max-w-2xl mb-12 sm:mb-16"
         >
           <div className="inline-flex items-center gap-2 text-[12px] font-sans font-medium text-accent mb-3.5">
@@ -619,28 +768,50 @@ export function Services() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
           
           {/* Left Column (5 Cols): 4 Interactive Discipline Modules */}
-          <div className="lg:col-span-5 space-y-2.5">
+          <motion.div
+            variants={shouldReduceMotion ? undefined : cardContainerVariants}
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true, amount: 0.2 }}
+            className="lg:col-span-5 space-y-2.5"
+          >
             {SERVICES_DATA.map((service) => {
               const isActive = service.id === activeId;
-              const Icon = service.icon;
 
               return (
-                <button
+                <motion.button
                   key={service.id}
                   type="button"
+                  variants={shouldReduceMotion ? undefined : cardItemVariants}
+                  whileHover={
+                    shouldReduceMotion
+                      ? {}
+                      : {
+                          y: -3,
+                          transition: { duration: 0.2, ease: [0.22, 1, 0.36, 1] },
+                        }
+                  }
+                  whileTap={shouldReduceMotion ? {} : { scale: 0.99 }}
                   onClick={() => setActiveId(service.id)}
-                  className={`w-full text-left p-4 sm:p-5 rounded-xl border transition-all duration-200 relative group cursor-pointer ${
+                  className={`w-full text-left p-4 sm:p-5 rounded-xl border relative group cursor-pointer transition-[border-color,background-color,box-shadow] duration-250 ${
                     isActive
-                      ? "bg-card dark:bg-[#121318] border-accent/60 shadow-md ring-1 ring-accent/20"
-                      : "bg-card/70 dark:bg-white/[0.02] border-border/80 dark:border-white/[0.06] hover:border-black/20 dark:hover:border-white/15"
+                      ? "bg-card dark:bg-[#121318] border-accent/70 shadow-md dark:shadow-[0_8px_24px_rgba(0,0,0,0.45)] ring-1 ring-accent/25"
+                      : "bg-card/70 dark:bg-white/[0.02] border-border/80 dark:border-white/[0.06] hover:border-accent/40 hover:bg-card/90 dark:hover:bg-white/[0.04]"
                   }`}
                 >
-                  {/* Active indicator bar */}
+                  {/* Subtle hover accent indicator line on card left edge */}
+                  <div
+                    className={`absolute left-0 top-3 bottom-3 w-1 rounded-r transition-opacity duration-200 ${
+                      isActive ? "opacity-0" : "opacity-0 group-hover:opacity-60 bg-accent/40"
+                    }`}
+                  />
+
+                  {/* Active indicator bar with spring physics */}
                   {isActive && (
                     <motion.div
                       layoutId="activeServiceIndicator"
-                      className="absolute left-0 top-3 bottom-3 w-1 bg-accent rounded-r"
-                      transition={{ type: "spring", stiffness: 400, damping: 35 }}
+                      className="absolute left-0 top-3 bottom-3 w-1 bg-accent rounded-r shadow-[0_0_10px_rgba(185,130,63,0.35)]"
+                      transition={{ type: "spring", stiffness: 380, damping: 32 }}
                     />
                   )}
 
@@ -664,25 +835,34 @@ export function Services() {
                   <p className="mt-2 text-xs sm:text-[13px] text-text-secondary leading-relaxed line-clamp-2">
                     {service.tagline}
                   </p>
-                </button>
+                </motion.button>
               );
             })}
-          </div>
+          </motion.div>
 
           {/* Right Column (7 Cols): Active System Inspector Console */}
-          <div className="lg:col-span-7">
+          <div className="lg:col-span-7 min-h-[580px]">
             <AnimatePresence mode="wait">
               <motion.div
                 key={activeService.id}
-                initial={{ opacity: 0, y: shouldReduceMotion ? 0 : 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: shouldReduceMotion ? 0 : -8 }}
-                transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
-                className="rounded-2xl bg-card dark:bg-[#121318] border border-border/80 dark:border-white/[0.08] p-6 sm:p-8 shadow-sm flex flex-col justify-between"
+                variants={rightPanelContainerVariants}
+                initial="initial"
+                animate="animate"
+                exit="exit"
+                className="rounded-2xl bg-card dark:bg-[#121318] border border-border/80 dark:border-white/[0.08] p-6 sm:p-8 shadow-sm flex flex-col justify-between relative overflow-hidden"
               >
-                <div>
-                  {/* Top Bar: Service Title + Icon */}
-                  <div className="flex items-start justify-between gap-4 pb-5 border-b border-border/80 dark:border-white/[0.07]">
+                {/* Subtle depth gradient overlay */}
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -inset-px rounded-2xl bg-gradient-to-b from-accent/[0.03] to-transparent dark:from-accent/[0.05] dark:to-transparent"
+                />
+
+                <div className="relative z-10">
+                  {/* Top Bar: Service Title + Icon with staggered reveal */}
+                  <motion.div
+                    variants={rightPanelItemVariants}
+                    className="flex items-start justify-between gap-4 pb-5 border-b border-border/80 dark:border-white/[0.07]"
+                  >
                     <div>
                       <div className="flex items-center gap-2 mb-1.5">
                         <span className="font-mono text-xs font-bold text-accent">
@@ -702,21 +882,32 @@ export function Services() {
                       </p>
                     </div>
 
-                    <div className="w-11 h-11 rounded-lg bg-surface/80 dark:bg-white/[0.04] border border-border/80 dark:border-white/[0.08] text-accent flex items-center justify-center shrink-0">
+                    <div className="w-11 h-11 rounded-lg bg-surface/80 dark:bg-white/[0.04] border border-border/80 dark:border-white/[0.08] text-accent flex items-center justify-center shrink-0 shadow-2xs">
                       <activeService.icon size={22} />
                     </div>
-                  </div>
+                  </motion.div>
 
-                  {/* Dedicated Interactive Artifact */}
-                  <div className="mt-6 pt-1">
-                    {activeService.id === "hospitality" && <DirectBookingArtifact />}
-                    {activeService.id === "pms" && <PMSMatrixArtifact />}
-                    {activeService.id === "performance" && <PerformanceArtifact />}
-                    {activeService.id === "saas" && <SaaSArchitectureArtifact />}
-                  </div>
+                  {/* Dedicated Interactive Artifact with staggered reveal */}
+                  <motion.div variants={rightPanelItemVariants} className="mt-6 pt-1">
+                    {activeService.id === "hospitality" && (
+                      <DirectBookingArtifact shouldReduceMotion={shouldReduceMotion} />
+                    )}
+                    {activeService.id === "pms" && (
+                      <PMSMatrixArtifact shouldReduceMotion={shouldReduceMotion} />
+                    )}
+                    {activeService.id === "performance" && (
+                      <PerformanceArtifact shouldReduceMotion={shouldReduceMotion} />
+                    )}
+                    {activeService.id === "saas" && (
+                      <SaaSArchitectureArtifact shouldReduceMotion={shouldReduceMotion} />
+                    )}
+                  </motion.div>
 
-                  {/* Technical Deliverables Checklist */}
-                  <div className="mt-6 pt-5 border-t border-border/60 dark:border-white/[0.06]">
+                  {/* Technical Deliverables Checklist with staggered reveal */}
+                  <motion.div
+                    variants={rightPanelItemVariants}
+                    className="mt-6 pt-5 border-t border-border/60 dark:border-white/[0.06]"
+                  >
                     <div className="text-[11px] font-mono text-text-muted mb-2.5 uppercase tracking-wider">
                       Technical Deliverables
                     </div>
@@ -728,11 +919,14 @@ export function Services() {
                         </div>
                       ))}
                     </div>
-                  </div>
+                  </motion.div>
                 </div>
 
-                {/* Bottom Action Footer */}
-                <div className="mt-8 pt-5 border-t border-border/80 dark:border-white/[0.07] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                {/* Bottom Action Footer with staggered reveal */}
+                <motion.div
+                  variants={rightPanelItemVariants}
+                  className="mt-8 pt-5 border-t border-border/80 dark:border-white/[0.07] flex flex-col sm:flex-row sm:items-center justify-between gap-4 relative z-10"
+                >
                   <div className="flex items-center gap-4 text-xs font-mono text-text-muted">
                     {activeService.metrics.map((m) => (
                       <div key={m.label}>
@@ -749,7 +943,7 @@ export function Services() {
                     <span>{activeService.ctaText}</span>
                     <ArrowRight size={13} />
                   </a>
-                </div>
+                </motion.div>
               </motion.div>
             </AnimatePresence>
           </div>
