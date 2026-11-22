@@ -87,7 +87,7 @@ export function Nav() {
           className="flex items-center gap-2.5 sm:gap-3 group py-0.5 select-none shrink-0"
           aria-label="Vineet Vardhan - Home"
         >
-          <div className="w-8 h-8 rounded-full overflow-hidden border border-black/10 dark:border-white/10 shadow-2xs group-hover:scale-105 transition-transform duration-200 shrink-0 ring-1 ring-black/[0.04] dark:ring-white/[0.08]">
+          <div className="w-8 h-8 rounded-full overflow-hidden border border-black/10 dark:border-white/10 shadow-2xs group-hover:border-accent/40 transition-colors duration-200 shrink-0 ring-1 ring-black/[0.04] dark:ring-white/[0.08]">
             <img
               src="/avatar.png"
               alt="Vineet Vardhan | Freelance Developer & AI Solutions"
@@ -102,7 +102,7 @@ export function Nav() {
               Vineet Vardhan
             </span>
             <span className="text-[11px] text-text-muted flex items-center gap-1.5 font-sans font-normal mt-0.5">
-              <span className="inline-block w-1.5 h-1.5 rounded-full bg-success shrink-0 shadow-[0_0_4px_rgba(40,158,101,0.5)] dark:shadow-[0_0_5px_rgba(53,183,122,0.6)]" />
+              <span className="inline-block w-1.5 h-1.5 rounded-full bg-success shrink-0" />
               Available for projects
             </span>
           </div>

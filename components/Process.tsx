@@ -82,9 +82,9 @@ export function Process() {
       <div className="pt-20 pb-10 sm:pt-28 sm:pb-14 border-t border-border/80 dark:border-white/[0.08]">
         <div className="container-custom">
           <div className="max-w-3xl">
-            <div className="inline-flex items-center gap-2 text-[13px] font-sans font-medium tracking-[0.02em] text-accent mb-3.5">
+            <div className="inline-flex items-center gap-2 text-[12px] font-sans font-medium text-accent mb-3.5">
               <span className="w-1.5 h-1.5 rounded-full bg-accent" />
-              <span>Process</span>
+              <span>04 · Work process</span>
             </div>
             <h2 className="text-[28px] sm:text-[36px] md:text-[42px] lg:text-[46px] font-semibold text-text-primary tracking-[-0.03em] leading-[1.08] sm:leading-[1.05]">
               From chaos to a live hotel booking engine.
@@ -684,7 +684,7 @@ function ProcessDesktopSceneVisual({ scrollYProgress }: SceneVisualProps) {
             }}
             className="absolute top-36 left-0 w-60 p-3.5 rounded-lg bg-[#FAF8F5] dark:bg-[#1A1B20] border border-border dark:border-white/10 shadow-md rotate-[6deg]"
           >
-            <div className="text-[11px] font-semibold text-text-muted uppercase tracking-wider mb-2 border-b border-border/80 dark:border-white/10 pb-1">
+            <div className="text-[11px] font-semibold text-text-muted mb-2 border-b border-border/80 dark:border-white/10 pb-1">
               Guest Register
             </div>
             <svg className="w-full h-16 text-text-secondary" viewBox="0 0 200 60">

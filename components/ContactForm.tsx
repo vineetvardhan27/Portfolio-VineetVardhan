@@ -236,7 +236,7 @@ export function ContactForm() {
         <div>
           <label
             htmlFor="contact-name"
-            className="block text-[11px] uppercase tracking-[0.04em] text-text-muted mb-1.5 font-medium"
+            className="block text-[12px] text-text-secondary mb-1.5 font-medium"
           >
             Your Name *
           </label>
@@ -246,7 +246,7 @@ export function ContactForm() {
             autoComplete="name"
             placeholder="Ohm Adhikari"
             {...register("name")}
-            className={`w-full h-11 px-4 rounded-lg border text-sm text-text-primary placeholder:text-text-muted dark:placeholder:text-[#7A7A75] bg-[#F4F4F1] dark:bg-[#121318] focus:bg-white dark:focus:bg-[#16171E] focus:border-accent focus:ring-2 focus:ring-accent/15 focus:outline-hidden transition-all duration-200 caret-accent ${
+            className={`w-full h-11 px-4 rounded-lg border text-sm text-text-primary placeholder:text-text-muted dark:placeholder:text-[#7A7A75] bg-[#F4F4F1] dark:bg-[#121318] focus:bg-white dark:focus:bg-[#16171E] focus:border-accent focus:ring-2 focus:ring-accent/15 focus:outline-hidden transition-[border-color,background-color,box-shadow,color] duration-200 caret-accent ${
               errors.name ? "border-red-400 dark:border-red-500 ring-1 ring-red-400/20" : "border-border dark:border-white/[0.08]"
             }`}
           />
@@ -262,7 +262,7 @@ export function ContactForm() {
         <div>
           <label
             htmlFor="contact-email"
-            className="block text-[11px] uppercase tracking-[0.04em] text-text-muted mb-1.5 font-medium"
+            className="block text-[12px] text-text-secondary mb-1.5 font-medium"
           >
             Work Email *
           </label>
@@ -272,7 +272,7 @@ export function ContactForm() {
             autoComplete="email"
             placeholder="ohm@hotelgreenery.com"
             {...register("email")}
-            className={`w-full h-11 px-4 rounded-lg border text-sm text-text-primary placeholder:text-text-muted dark:placeholder:text-[#7A7A75] bg-[#F4F4F1] dark:bg-[#121318] focus:bg-white dark:focus:bg-[#16171E] focus:border-accent focus:ring-2 focus:ring-accent/15 focus:outline-hidden transition-all duration-200 caret-accent ${
+            className={`w-full h-11 px-4 rounded-lg border text-sm text-text-primary placeholder:text-text-muted dark:placeholder:text-[#7A7A75] bg-[#F4F4F1] dark:bg-[#121318] focus:bg-white dark:focus:bg-[#16171E] focus:border-accent focus:ring-2 focus:ring-accent/15 focus:outline-hidden transition-[border-color,background-color,box-shadow,color] duration-200 caret-accent ${
               errors.email ? "border-red-400 dark:border-red-500 ring-1 ring-red-400/20" : "border-border dark:border-white/[0.08]"
             }`}
           />
@@ -291,7 +291,7 @@ export function ContactForm() {
         <div>
           <label
             htmlFor="contact-phone"
-            className="block text-[11px] uppercase tracking-[0.04em] text-text-muted mb-1.5 font-medium"
+            className="block text-[12px] text-text-secondary mb-1.5 font-medium"
           >
             Phone · WhatsApp (Optional)
           </label>
@@ -301,7 +301,7 @@ export function ContactForm() {
             autoComplete="tel"
             placeholder="+91 97985 04212"
             {...register("phone")}
-            className="w-full h-11 px-4 rounded-lg border border-border dark:border-white/[0.08] text-sm text-text-primary placeholder:text-text-muted dark:placeholder:text-[#7A7A75] bg-[#F4F4F1] dark:bg-[#121318] focus:bg-white dark:focus:bg-[#16171E] focus:border-accent focus:ring-2 focus:ring-accent/15 focus:outline-hidden transition-all duration-200 caret-accent"
+            className="w-full h-11 px-4 rounded-lg border border-border dark:border-white/[0.08] text-sm text-text-primary placeholder:text-text-muted dark:placeholder:text-[#7A7A75] bg-[#F4F4F1] dark:bg-[#121318] focus:bg-white dark:focus:bg-[#16171E] focus:border-accent focus:ring-2 focus:ring-accent/15 focus:outline-hidden transition-[border-color,background-color,box-shadow,color] duration-200 caret-accent"
           />
         </div>
 
@@ -309,7 +309,7 @@ export function ContactForm() {
         <div>
           <label
             htmlFor="contact-project-type"
-            className="block text-[11px] uppercase tracking-[0.04em] text-text-muted mb-1.5 font-medium"
+            className="block text-[12px] text-text-secondary mb-1.5 font-medium"
           >
             Project Type *
           </label>
@@ -317,7 +317,7 @@ export function ContactForm() {
             <select
               id="contact-project-type"
               {...register("projectType")}
-              className="w-full h-11 px-4 pr-10 rounded-lg border border-border dark:border-white/[0.08] text-sm text-text-primary bg-[#F4F4F1] dark:bg-[#121318] focus:bg-white dark:focus:bg-[#16171E] focus:border-accent focus:ring-2 focus:ring-accent/15 focus:outline-hidden transition-all duration-200 appearance-none cursor-pointer"
+              className="w-full h-11 px-4 pr-10 rounded-lg border border-border dark:border-white/[0.08] text-sm text-text-primary bg-[#F4F4F1] dark:bg-[#121318] focus:bg-white dark:focus:bg-[#16171E] focus:border-accent focus:ring-2 focus:ring-accent/15 focus:outline-hidden transition-[border-color,background-color,box-shadow,color] duration-200 appearance-none cursor-pointer"
             >
               <option value="Hotel Website & Booking">Hotel Website & Booking</option>
               <option value="Custom PMS · ERP Software">Custom PMS · ERP Software</option>
@@ -340,7 +340,7 @@ export function ContactForm() {
         <div>
           <label
             htmlFor="contact-budget"
-            className="block text-[11px] uppercase tracking-[0.04em] text-text-muted mb-1.5 font-medium"
+            className="block text-[12px] text-text-secondary mb-1.5 font-medium"
           >
             Estimated Budget *
           </label>
@@ -348,7 +348,7 @@ export function ContactForm() {
             <select
               id="contact-budget"
               {...register("budget")}
-              className="w-full h-11 px-4 pr-10 rounded-lg border border-border dark:border-white/[0.08] text-sm text-text-primary bg-[#F4F4F1] dark:bg-[#121318] focus:bg-white dark:focus:bg-[#16171E] focus:border-accent focus:ring-2 focus:ring-accent/15 focus:outline-hidden transition-all duration-200 appearance-none cursor-pointer"
+              className="w-full h-11 px-4 pr-10 rounded-lg border border-border dark:border-white/[0.08] text-sm text-text-primary bg-[#F4F4F1] dark:bg-[#121318] focus:bg-white dark:focus:bg-[#16171E] focus:border-accent focus:ring-2 focus:ring-accent/15 focus:outline-hidden transition-[border-color,background-color,box-shadow,color] duration-200 appearance-none cursor-pointer"
             >
               <option value="Under ₹50,000 · $1,000">Under ₹50,000 · $1,000</option>
               <option value="₹50,000 – ₹1,00,000 · $1,500">₹50,000 – ₹1,00,000 · $1,500</option>
@@ -367,7 +367,7 @@ export function ContactForm() {
         <div>
           <label
             htmlFor="contact-timeline"
-            className="block text-[11px] uppercase tracking-[0.04em] text-text-muted mb-1.5 font-medium"
+            className="block text-[12px] text-text-secondary mb-1.5 font-medium"
           >
             Desired Timeline *
           </label>
@@ -375,7 +375,7 @@ export function ContactForm() {
             <select
               id="contact-timeline"
               {...register("timeline")}
-              className="w-full h-11 px-4 pr-10 rounded-lg border border-border dark:border-white/[0.08] text-sm text-text-primary bg-[#F4F4F1] dark:bg-[#121318] focus:bg-white dark:focus:bg-[#16171E] focus:border-accent focus:ring-2 focus:ring-accent/15 focus:outline-hidden transition-all duration-200 appearance-none cursor-pointer"
+              className="w-full h-11 px-4 pr-10 rounded-lg border border-border dark:border-white/[0.08] text-sm text-text-primary bg-[#F4F4F1] dark:bg-[#121318] focus:bg-white dark:focus:bg-[#16171E] focus:border-accent focus:ring-2 focus:ring-accent/15 focus:outline-hidden transition-[border-color,background-color,box-shadow,color] duration-200 appearance-none cursor-pointer"
             >
               <option value="Immediately (Next 1–2 weeks)">Immediately (Next 1–2 weeks)</option>
               <option value="Within 1 month">Within 1 month</option>
@@ -394,7 +394,7 @@ export function ContactForm() {
       <motion.div variants={fieldVariants}>
         <label
           htmlFor="contact-message"
-          className="block text-[11px] uppercase tracking-[0.04em] text-text-muted mb-1.5 font-medium"
+          className="block text-[12px] text-text-secondary mb-1.5 font-medium"
         >
           Project Overview *
         </label>
@@ -403,7 +403,7 @@ export function ContactForm() {
           rows={4}
           placeholder="Describe your project goals, core requirements, reference sites, or existing challenges..."
           {...register("message")}
-          className={`w-full px-4 py-3 rounded-lg border text-sm text-text-primary placeholder:text-text-muted dark:placeholder:text-[#7A7A75] bg-[#F4F4F1] dark:bg-[#121318] focus:bg-white dark:focus:bg-[#16171E] focus:border-accent focus:ring-2 focus:ring-accent/15 focus:outline-hidden transition-all duration-200 resize-none caret-accent ${
+          className={`w-full px-4 py-3 rounded-lg border text-sm text-text-primary placeholder:text-text-muted dark:placeholder:text-[#7A7A75] bg-[#F4F4F1] dark:bg-[#121318] focus:bg-white dark:focus:bg-[#16171E] focus:border-accent focus:ring-2 focus:ring-accent/15 focus:outline-hidden transition-[border-color,background-color,box-shadow,color] duration-200 resize-none caret-accent ${
             errors.message ? "border-red-400 dark:border-red-500 ring-1 ring-red-400/20" : "border-border dark:border-white/[0.08]"
           }`}
         />
@@ -468,7 +468,7 @@ export function ContactForm() {
                 setCaptchaAnswer(e.target.value);
                 if (captchaFieldError) setCaptchaFieldError(null);
               }}
-              className={`w-full h-10 px-3 rounded-md border text-sm text-text-primary placeholder:text-text-muted dark:placeholder:text-[#7A7A75] bg-[#F4F4F1] dark:bg-[#121318] focus:bg-white dark:focus:bg-[#16171E] focus:border-accent focus:ring-2 focus:ring-accent/15 focus:outline-hidden transition-all duration-200 caret-accent ${
+              className={`w-full h-10 px-3 rounded-md border text-sm text-text-primary placeholder:text-text-muted dark:placeholder:text-[#7A7A75] bg-[#F4F4F1] dark:bg-[#121318] focus:bg-white dark:focus:bg-[#16171E] focus:border-accent focus:ring-2 focus:ring-accent/15 focus:outline-hidden transition-[border-color,background-color,box-shadow,color] duration-200 caret-accent ${
                 captchaFieldError
                   ? "border-red-400 dark:border-red-500 ring-1 ring-red-400/20"
                   : "border-border dark:border-white/[0.08]"
@@ -497,7 +497,7 @@ export function ContactForm() {
         <button
           type="submit"
           disabled={isSubmitting}
-          className="w-full py-3.5 px-6 rounded-lg bg-accent hover:bg-accent-hover text-bg font-semibold text-sm transition-all duration-200 flex items-center justify-center gap-2.5 group disabled:opacity-60 disabled:pointer-events-none cursor-pointer shadow-xs"
+          className="w-full py-3.5 px-6 rounded-lg bg-accent hover:bg-accent-hover text-bg font-semibold text-sm transition-[background-color,opacity,box-shadow] duration-200 flex items-center justify-center gap-2.5 group disabled:opacity-60 disabled:pointer-events-none cursor-pointer shadow-xs"
         >
           {isSubmitting ? (
             <>

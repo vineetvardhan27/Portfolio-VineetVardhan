@@ -64,7 +64,7 @@ export const whyWorkWithMeItems = [
   },
   {
     icon: "Zap",
-    title: "Blazing Fast & Modern",
+    title: "High-Performance Core",
     description:
       "Built on Next.js 14 and modern performance standards for top Lighthouse scores and instant user responsiveness.",
   },

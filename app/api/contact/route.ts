@@ -89,7 +89,7 @@ export async function POST(req: Request) {
     const validatedData = contactSchema.parse(body);
     const finalMessage = validatedData.message || validatedData.brief || "";
 
-    const emailSubject = `🚀 Project Inquiry: ${validatedData.name} — ${validatedData.projectType} (${validatedData.budget})`;
+    const emailSubject = `Project Inquiry: ${validatedData.name} — ${validatedData.projectType} (${validatedData.budget})`;
 
     const htmlContent = buildInquiryEmailHtml({
       name: validatedData.name,
@@ -161,7 +161,7 @@ export async function POST(req: Request) {
     }
 
     console.log("==========================================");
-    console.log("📨 NEW CLIENT INQUIRY RECEIVED FOR:", RECIPIENT_EMAIL);
+    console.log("Client inquiry received for:", RECIPIENT_EMAIL);
     console.log("Name:", validatedData.name);
     console.log("Email:", validatedData.email);
     console.log("Phone:", validatedData.phone || "N/A");

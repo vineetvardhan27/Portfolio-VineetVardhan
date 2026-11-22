@@ -20,10 +20,6 @@ export function FinalCTA() {
       id="contact"
       className="section-padding bg-bg-subtle/70 border-t border-border relative overflow-hidden"
     >
-      {/* Subtle Dot-Matrix Texture to eliminate flat end-of-page feel */}
-      <div className="absolute inset-0 bg-[radial-gradient(#cbd5e1_1px,transparent_1px)] dark:bg-[radial-gradient(rgba(255,255,255,0.04)_1px,transparent_1px)] [background-size:24px_24px] pointer-events-none opacity-60" />
-      <div className="absolute top-1/2 left-0 w-96 h-96 bg-accent/[0.03] rounded-full blur-3xl pointer-events-none -translate-y-1/2" />
-
       <div className="container-custom relative z-10">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-14 items-start">
           
@@ -37,9 +33,9 @@ export function FinalCTA() {
           >
             <div>
               {/* Eyebrow with Subtle Status Marker */}
-              <div className="inline-flex items-center gap-2 text-[12px] font-sans font-medium tracking-[0.04em] uppercase text-accent mb-3.5">
+              <div className="inline-flex items-center gap-2 text-[12px] font-sans font-medium text-accent mb-3.5">
                 <span className="w-1.5 h-1.5 rounded-full bg-accent" />
-                <span>07 · Get in Touch</span>
+                <span>07 · Get in touch</span>
                 <span className="w-8 h-px bg-accent/40 hidden sm:block ml-1" />
               </div>
 

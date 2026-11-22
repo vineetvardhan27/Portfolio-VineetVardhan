@@ -122,7 +122,7 @@ export default function CaseStudyPage({ params }: CaseStudyProps) {
               </span>
               {project.liveUrl && (
                 <span className="inline-flex items-center gap-1.5 text-xs font-sans font-medium text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 px-3 py-1 rounded-full border border-emerald-500/25">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0" />
                   Production Live
                 </span>
               )}
@@ -401,7 +401,7 @@ export default function CaseStudyPage({ params }: CaseStudyProps) {
           <div className="mt-16 sm:mt-24 pt-10 border-t border-border/80 dark:border-white/[0.07]">
             <Link
               href={`/work/${nextProject.slug}`}
-              className="group p-6 sm:p-8 rounded-2xl bg-card dark:bg-[#121318] border border-border/80 dark:border-white/[0.08] hover:border-black/20 dark:hover:border-white/[0.16] hover:shadow-md transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-6 block"
+              className="group p-6 sm:p-8 rounded-2xl bg-card dark:bg-[#121318] border border-border/80 dark:border-white/[0.08] hover:border-black/20 dark:hover:border-white/[0.16] hover:shadow-md transition-[border-color,box-shadow] duration-200 flex flex-col sm:flex-row sm:items-center justify-between gap-6 block"
             >
               <div className="space-y-1.5">
                 <div className="text-xs font-mono uppercase tracking-[0.06em] text-accent dark:text-[#E5A93C] font-semibold flex items-center gap-1.5">

@@ -56,14 +56,8 @@ export default function NotFound() {
   return (
     <div className="min-h-[85vh] flex items-center justify-center pt-28 sm:pt-32 pb-16 sm:pb-20 bg-bg relative overflow-hidden">
       {/* ═══════════════════════════════════════════════
-          AMBIENT ATMOSPHERE & WATERMARK
+          ATMOSPHERE & WATERMARK
           ═══════════════════════════════════════════════ */}
-      {/* 1. Subtle Radial Glow */}
-      <div
-        className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 sm:w-[540px] h-96 rounded-full bg-gradient-to-br from-[#B9823F]/12 via-[#289E65]/8 to-transparent blur-3xl pointer-events-none opacity-80 dark:opacity-40 -z-10"
-        aria-hidden="true"
-      />
-
       <div className="container-custom relative z-10 max-w-2xl text-center px-4">
         {/* Large Decorative 404 Watermark */}
         <div
@@ -135,7 +129,7 @@ export default function NotFound() {
                   className="group p-3.5 rounded-xl bg-card dark:bg-[#121318] border border-border/80 dark:border-white/[0.07] hover:border-black/20 dark:hover:border-white/[0.14] hover:shadow-xs transition-all duration-200 flex items-center justify-between gap-3"
                 >
                   <div className="flex items-start gap-3 min-w-0">
-                    <div className="w-8 h-8 rounded-lg bg-surface dark:bg-white/[0.04] border border-border/80 dark:border-white/[0.06] text-accent dark:text-[#E5A93C] flex items-center justify-center shrink-0 mt-0.5 group-hover:scale-105 transition-transform">
+                    <div className="w-8 h-8 rounded-lg bg-surface dark:bg-white/[0.04] border border-border/80 dark:border-white/[0.06] text-accent dark:text-[#E5A93C] flex items-center justify-center shrink-0 mt-0.5 transition-colors">
                       <Icon size={14} />
                     </div>
                     <div className="min-w-0">

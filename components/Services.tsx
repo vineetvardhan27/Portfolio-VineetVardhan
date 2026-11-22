@@ -80,9 +80,9 @@ export function Services() {
           transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
           className="max-w-2xl mb-12 sm:mb-16"
         >
-          <div className="inline-flex items-center gap-2 text-[12px] font-sans font-medium tracking-[0.04em] uppercase text-accent mb-3.5">
+          <div className="inline-flex items-center gap-2 text-[12px] font-sans font-medium text-accent mb-3.5">
             <span className="w-1.5 h-1.5 rounded-full bg-accent" />
-            <span>02 · Services &amp; Expertise</span>
+            <span>02 · Services &amp; expertise</span>
           </div>
           <h2 className="text-[28px] sm:text-[36px] md:text-[42px] lg:text-[46px] font-semibold text-text-primary tracking-[-0.04em] leading-[1.08] sm:leading-[1.05]">
             Specialized engineering for ambitious businesses.

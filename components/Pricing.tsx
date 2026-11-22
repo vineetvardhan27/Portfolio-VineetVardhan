@@ -40,9 +40,9 @@ export function Pricing() {
             transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
             className="max-w-xl"
           >
-            <div className="inline-flex items-center gap-2 text-[12px] font-sans font-medium tracking-[0.04em] uppercase text-accent mb-3.5">
+            <div className="inline-flex items-center gap-2 text-[12px] font-sans font-medium text-accent mb-3.5">
               <span className="w-1.5 h-1.5 rounded-full bg-accent" />
-              <span>03 · Transparent Pricing</span>
+              <span>03 · Transparent pricing</span>
             </div>
             <h2 className="text-[28px] sm:text-[36px] md:text-[42px] lg:text-[46px] font-semibold text-text-primary tracking-[-0.04em] leading-[1.08] sm:leading-[1.05]">
               Clear investment expectations. No hidden fees.

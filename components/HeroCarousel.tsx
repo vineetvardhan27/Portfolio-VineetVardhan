@@ -303,7 +303,7 @@ export function HeroCarousel() {
                         priority={index === 0}
                         unoptimized
                         sizes="(min-width: 1024px) 380px, (min-width: 768px) 60vw, 78vw"
-                        className="w-full h-full object-cover object-top transition-transform duration-500 group-hover:scale-[1.02]"
+                        className="w-full h-full object-cover object-top transition-opacity duration-300 group-hover:opacity-95"
                       />
                     </div>
                     <div className="p-4 sm:p-5 flex flex-col justify-between">

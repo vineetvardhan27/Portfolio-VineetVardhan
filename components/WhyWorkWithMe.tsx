@@ -25,7 +25,7 @@ const itemConfigs: Record<string, PrincipleConfig> = {
     tag: "Architecture to Deploy",
     icon: Wrench,
   },
-  "Blazing Fast & Modern": {
+  "High-Performance Core": {
     numeral: "03",
     tag: "High-Performance Core",
     icon: Zap,
@@ -84,9 +84,9 @@ export function WhyWorkWithMe() {
           className="max-w-3xl mb-12 sm:mb-16"
         >
           {/* Eyebrow with Subtle Marker */}
-          <div className="inline-flex items-center gap-2 text-[12px] font-sans font-medium tracking-[0.04em] uppercase text-accent dark:text-[#E5A93C] mb-3.5">
+          <div className="inline-flex items-center gap-2 text-[12px] font-sans font-medium text-accent dark:text-[#E5A93C] mb-3.5">
             <span className="w-1.5 h-1.5 rounded-full bg-accent dark:bg-[#E5A93C]" />
-            <span>05 · Why Work With Me</span>
+            <span>05 · Why work with me</span>
           </div>
 
           <h2 className="text-[28px] sm:text-[36px] md:text-[42px] lg:text-[46px] font-semibold text-text-primary dark:text-[#F4F4F6] tracking-[-0.04em] leading-[1.08] sm:leading-[1.05]">

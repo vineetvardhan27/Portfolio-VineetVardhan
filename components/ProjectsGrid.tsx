@@ -20,15 +20,15 @@ export function ProjectsGrid() {
           transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
           className="max-w-2xl mb-12 sm:mb-16"
         >
-          <div className="inline-flex items-center gap-2 text-[12px] font-sans font-medium tracking-[0.04em] uppercase text-accent mb-3.5">
+          <div className="inline-flex items-center gap-2 text-[12px] font-sans font-medium text-accent mb-3.5">
             <span className="w-1.5 h-1.5 rounded-full bg-accent" />
-            <span>01 · Selected Work</span>
+            <span>01 · Selected work</span>
           </div>
           <h2 className="text-[28px] sm:text-[36px] md:text-[42px] lg:text-[46px] font-semibold text-text-primary tracking-[-0.04em] leading-[1.08] sm:leading-[1.05]">
             Proven software engineered for real business outcomes.
           </h2>
           <p className="mt-4 text-[16px] sm:text-[17.5px] text-text-secondary leading-[1.6] max-w-xl font-normal">
-            Each project is built from scratch with custom architecture, high conversion rates, and sub-second performance.
+            Each project is built from scratch with custom architecture, high conversion rates, and verified sub-second loading.
           </p>
         </motion.div>
 

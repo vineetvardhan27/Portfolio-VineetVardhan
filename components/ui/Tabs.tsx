@@ -62,7 +62,7 @@ export function Tabs<T extends string>({
             {option.badge && (
               <span
                 className={clsx(
-                  "text-[10px] px-1.5 py-0.5 rounded-full uppercase tracking-wider font-semibold",
+                  "text-[10px] px-1.5 py-0.5 rounded-full font-medium",
                   isActive
                     ? "bg-accent/10 text-accent"
                     : "bg-neutral-200 text-neutral-600"
