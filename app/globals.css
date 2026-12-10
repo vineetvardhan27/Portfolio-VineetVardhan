@@ -19,9 +19,9 @@
   --accent-subtle: rgba(185, 130, 63, 0.08);
   --success: #289E65;
 
-  /* Typography Design Tokens: Contemporary Editorial Hierarchy */
-  --font-sans: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  /* Typography Design Tokens: Google Sans Flex Everywhere */
+  --font-mono: var(--font-sans);
+  --font-serif: var(--font-sans);
 
   /* Type Scale Tokens: Responsive fluid scale */
   --text-hero: clamp(2.5rem, 5.2vw, 4.5rem);
@@ -108,6 +108,17 @@
     letter-spacing: var(--tracking-normal);
     overflow-x: hidden;
     transition: background-color 300ms ease, color 300ms ease;
+  }
+
+  button,
+  input,
+  textarea,
+  select,
+  code,
+  kbd,
+  samp,
+  pre {
+    font-family: inherit;
   }
 
   section[id] {
@@ -278,7 +289,7 @@
 }
 
 .type-mono-tech {
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-feature-settings: "tnum" 1;
   letter-spacing: -0.01em;
 }
@@ -320,4 +331,11 @@
     16px 16px,
     16px 16px;
   background-position: -1px -1px;
+}
+
+@layer utilities {
+  .font-mono {
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum" 1;
+  }
 }
