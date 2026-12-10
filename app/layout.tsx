@@ -7,6 +7,7 @@ import { Nav } from "@/components/Nav";
 import { Footer } from "@/components/Footer";
 import { RootJsonLd } from "@/components/JsonLd";
 import { BackgroundEffect } from "@/components/BackgroundEffect";
+import { ChristmasEffect } from "@/components/ChristmasEffect";
 
 const googleSansFlex = localFont({
   src: "./fonts/google-sans-flex.woff2",
@@ -136,6 +137,7 @@ export default function RootLayout({
         <BackgroundEffect />
         <ThemeProvider>
           <LenisProvider>
+            <ChristmasEffect />
             <Nav />
             <main className="flex-1 relative z-0">{children}</main>
             <Footer />
