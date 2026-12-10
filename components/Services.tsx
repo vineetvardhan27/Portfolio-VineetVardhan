@@ -525,12 +525,12 @@ function PMSDominoModule({
 
           {/* Sub-Panel B: Kitchen & Room Service POS */}
           <div className="p-3.5 rounded-xl bg-white dark:bg-[#121215] border border-black/[0.07] dark:border-white/[0.08] flex flex-col justify-between space-y-2.5">
-            <div className="flex items-center justify-between text-xs font-mono text-text-muted">
-              <span className="flex items-center gap-1.5">
-                <Utensils size={13} strokeWidth={1.6} />
-                Kitchen POS
+            <div className="flex items-center justify-between gap-2 text-xs font-mono text-text-muted">
+              <span className="flex items-center gap-1.5 min-w-0 truncate">
+                <Utensils size={13} strokeWidth={1.6} className="shrink-0" />
+                <span className="truncate">Kitchen POS</span>
               </span>
-              <span>Rm 102</span>
+              <span className="shrink-0 tabular-nums">102</span>
             </div>
 
             <div className="space-y-1.5 text-xs">
