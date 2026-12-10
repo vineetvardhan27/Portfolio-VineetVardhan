@@ -2,7 +2,12 @@ export interface PricingTier {
   id: string;
   name: string;
   badge?: string;
+  discountBadge?: string;
   description: string;
+  originalPrice: {
+    IN: string;
+    INTL: string;
+  };
   price: {
     IN: string;
     INTL: string;
@@ -18,11 +23,16 @@ export const pricingTiers: PricingTier[] = [
     id: "website",
     name: "Business Website",
     badge: "Most Popular",
+    discountBadge: "15% off",
     description:
       "A fast, modern, and mobile-first website tailored to convert visitors into inquiries and sales.",
-    price: {
+    originalPrice: {
       IN: "₹25,000 – ₹45,000",
       INTL: "$600 – $1,200",
+    },
+    price: {
+      IN: "₹21,250 – ₹38,250",
+      INTL: "$510 – $1,020",
     },
     timeline: "1–2 weeks",
     deliverables: [
@@ -40,11 +50,16 @@ export const pricingTiers: PricingTier[] = [
     id: "webapp",
     name: "Custom Web Application",
     badge: "High Impact",
+    discountBadge: "15% off",
     description:
       "Interactive digital tools, booking engines, client portals, and SaaS MVPs with database backends.",
-    price: {
+    originalPrice: {
       IN: "₹55,000 – ₹1,10,000",
       INTL: "$1,500 – $3,000",
+    },
+    price: {
+      IN: "₹46,750 – ₹93,500",
+      INTL: "$1,275 – $2,550",
     },
     timeline: "3–4 weeks",
     deliverables: [
@@ -61,11 +76,16 @@ export const pricingTiers: PricingTier[] = [
   {
     id: "enterprise-pms",
     name: "Full Custom PMS · ERP",
+    discountBadge: "15% off",
     description:
       "End-to-end multi-tenant business systems engineered to replace fragmented spreadsheets and legacy software.",
-    price: {
+    originalPrice: {
       IN: "₹1,20,000+",
       INTL: "$3,500+",
+    },
+    price: {
+      IN: "₹1,02,000+",
+      INTL: "$2,975+",
     },
     timeline: "5–8 weeks",
     deliverables: [
