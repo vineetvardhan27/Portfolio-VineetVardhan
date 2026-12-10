@@ -660,7 +660,7 @@ export function WhyWorkWithMe() {
     <section
       ref={sectionRef}
       id="why-me"
-      className="section-padding bg-[#F3F3F0]/40 dark:bg-[#080808]/40 border-t border-black/[0.06] dark:border-white/[0.06] relative"
+      className="section-padding bg-black/[0.015] dark:bg-white/[0.012] border-t border-black/[0.06] dark:border-white/[0.06] relative"
     >
       <div className="container-custom">
         {/* Section Header */}

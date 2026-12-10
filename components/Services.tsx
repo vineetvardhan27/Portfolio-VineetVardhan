@@ -150,22 +150,20 @@ function DirectBookingModule({
               <button
                 type="button"
                 onClick={() => handleSelectRoute("direct")}
-                className={`relative py-2 px-3 rounded-lg text-xs font-medium cursor-pointer z-10 outline-none focus-visible:ring-2 focus-visible:ring-accent/40 transition-colors duration-150 ${
-                  isDirect
-                    ? "text-text-primary"
-                    : "text-text-secondary hover:text-text-primary"
-                }`}
+                className={`relative py-2 px-3 rounded-lg text-xs font-medium cursor-pointer z-10 outline-none focus-visible:ring-2 focus-visible:ring-accent/40 transition-colors duration-150 ${isDirect
+                  ? "text-text-primary"
+                  : "text-text-secondary hover:text-text-primary"
+                  }`}
               >
                 Your direct site
               </button>
               <button
                 type="button"
                 onClick={() => handleSelectRoute("ota")}
-                className={`relative py-2 px-3 rounded-lg text-xs font-medium cursor-pointer z-10 outline-none focus-visible:ring-2 focus-visible:ring-accent/40 transition-colors duration-150 ${
-                  !isDirect
-                    ? "text-text-primary"
-                    : "text-text-secondary hover:text-text-primary"
-                }`}
+                className={`relative py-2 px-3 rounded-lg text-xs font-medium cursor-pointer z-10 outline-none focus-visible:ring-2 focus-visible:ring-accent/40 transition-colors duration-150 ${!isDirect
+                  ? "text-text-primary"
+                  : "text-text-secondary hover:text-text-primary"
+                  }`}
               >
                 OTA middleman
               </button>
@@ -195,9 +193,8 @@ function DirectBookingModule({
           <div className="flex items-center justify-between text-xs font-mono pb-3 border-b border-black/[0.06] dark:border-white/[0.06]">
             <span className="text-text-secondary flex items-center gap-2">
               <span
-                className={`w-2 h-2 rounded-full transition-colors duration-300 ${
-                  isDirect ? "bg-emerald-500" : "bg-red-500"
-                }`}
+                className={`w-2 h-2 rounded-full transition-colors duration-300 ${isDirect ? "bg-emerald-500" : "bg-red-500"
+                  }`}
               />
               {isDirect
                 ? "Direct booking route · Zero commission leak"
@@ -233,9 +230,8 @@ function DirectBookingModule({
                         repeat: Infinity,
                         ease: "linear",
                       }}
-                      className={`absolute top-1/2 -translate-y-1/2 w-10 h-1 rounded-full ${
-                        isDirect ? "bg-emerald-500" : "bg-accent"
-                      }`}
+                      className={`absolute top-1/2 -translate-y-1/2 w-10 h-1 rounded-full ${isDirect ? "bg-emerald-500" : "bg-accent"
+                        }`}
                     />
                   )}
                 </div>
@@ -294,11 +290,10 @@ function DirectBookingModule({
                   Hotel keeps
                 </div>
                 <div
-                  className={`text-sm sm:text-base font-mono font-medium mt-0.5 transition-colors duration-200 ${
-                    isDirect
-                      ? "text-emerald-600 dark:text-emerald-400"
-                      : "text-text-primary"
-                  }`}
+                  className={`text-sm sm:text-base font-mono font-medium mt-0.5 transition-colors duration-200 ${isDirect
+                    ? "text-emerald-600 dark:text-emerald-400"
+                    : "text-text-primary"
+                    }`}
                 >
                   <RollingFigure
                     value={hotelNet}
@@ -445,14 +440,12 @@ function PMSDominoModule({
             return (
               <React.Fragment key={item.num}>
                 <div
-                  className={`flex items-center gap-1.5 min-w-0 transition-colors duration-200 ${
-                    active ? "text-text-primary font-medium" : "text-text-muted"
-                  }`}
+                  className={`flex items-center gap-1.5 min-w-0 transition-colors duration-200 ${active ? "text-text-primary font-medium" : "text-text-muted"
+                    }`}
                 >
                   <span
-                    className={`w-1.5 h-1.5 rounded-full shrink-0 transition-colors duration-200 ${
-                      active ? "bg-emerald-500" : "bg-black/15 dark:bg-white/15"
-                    }`}
+                    className={`w-1.5 h-1.5 rounded-full shrink-0 transition-colors duration-200 ${active ? "bg-emerald-500" : "bg-black/15 dark:bg-white/15"
+                      }`}
                   />
                   <span className="hidden sm:inline truncate">{item.label}</span>
                   <span className="sm:hidden truncate">{item.short}</span>
@@ -497,26 +490,24 @@ function PMSDominoModule({
                   animate={
                     r.highlight
                       ? {
-                          borderColor:
-                            step >= 1
-                              ? "rgba(16, 185, 129, 0.5)"
-                              : "rgba(185, 130, 63, 0.35)",
-                        }
+                        borderColor:
+                          step >= 1
+                            ? "rgba(16, 185, 129, 0.5)"
+                            : "rgba(185, 130, 63, 0.35)",
+                      }
                       : undefined
                   }
-                  className={`px-2 py-1.5 rounded-lg border text-xs font-mono flex items-center justify-between ${
-                    r.highlight && step >= 1
-                      ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
-                      : r.occupied
+                  className={`px-2 py-1.5 rounded-lg border text-xs font-mono flex items-center justify-between ${r.highlight && step >= 1
+                    ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
+                    : r.occupied
                       ? "bg-[#F7F7F5] dark:bg-white/[0.03] border-black/[0.06] dark:border-white/[0.07] text-text-secondary"
                       : "bg-[#F7F7F5] dark:bg-white/[0.02] border-black/[0.05] dark:border-white/[0.05] text-text-muted"
-                  }`}
+                    }`}
                 >
                   <span className="tabular-nums">{r.id}</span>
                   <span
-                    className={`w-1.5 h-1.5 rounded-full ${
-                      r.occupied ? "bg-emerald-500" : "bg-accent"
-                    }`}
+                    className={`w-1.5 h-1.5 rounded-full ${r.occupied ? "bg-emerald-500" : "bg-accent"
+                      }`}
                   />
                 </motion.div>
               ))}
@@ -819,11 +810,10 @@ function RBACHubModule({
                       setUserClicked(true);
                       setRole(r);
                     }}
-                    className={`relative py-2 px-2 rounded-lg text-xs font-mono capitalize cursor-pointer z-10 outline-none focus-visible:ring-2 focus-visible:ring-accent/40 transition-colors duration-150 ${
-                      active
-                        ? "text-text-primary font-medium"
-                        : "text-text-secondary hover:text-text-primary"
-                    }`}
+                    className={`relative py-2 px-2 rounded-lg text-xs font-mono capitalize cursor-pointer z-10 outline-none focus-visible:ring-2 focus-visible:ring-accent/40 transition-colors duration-150 ${active
+                      ? "text-text-primary font-medium"
+                      : "text-text-secondary hover:text-text-primary"
+                      }`}
                   >
                     {r}
                   </button>
@@ -881,11 +871,10 @@ function RBACHubModule({
                 </div>
 
                 <div
-                  className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 transition-colors duration-200 ${
-                    node.allowed
-                      ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
-                      : "bg-black/[0.05] dark:bg-white/[0.06] text-text-muted"
-                  }`}
+                  className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 transition-colors duration-200 ${node.allowed
+                    ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
+                    : "bg-black/[0.05] dark:bg-white/[0.06] text-text-muted"
+                    }`}
                 >
                   {node.allowed ? (
                     <Unlock size={13} strokeWidth={1.7} />
@@ -914,7 +903,7 @@ export function Services() {
     <section
       ref={sectionRef}
       id="services"
-      className="section-padding bg-[#F3F3F0]/40 dark:bg-[#080808]/40 border-t border-black/[0.06] dark:border-white/[0.06] relative"
+      className="section-padding bg-black/[0.015] dark:bg-white/[0.012] border-t border-black/[0.06] dark:border-white/[0.06] relative"
     >
       <div className="container-custom">
         {/* Section Header */}
