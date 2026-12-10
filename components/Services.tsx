@@ -1,547 +1,720 @@
 "use client";
 
-import React, { useState, useMemo, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import {
   motion,
-  AnimatePresence,
-  LayoutGroup,
   useSpring,
   useMotionValueEvent,
+  useInView,
 } from "framer-motion";
 import {
-  Hotel,
-  Database,
-  Zap,
-  Layers,
   ArrowRight,
+  Lock,
+  Unlock,
+  RotateCw,
   Check,
   MessageSquare,
-  ShieldCheck,
+  Utensils,
+  Receipt,
+  BedDouble,
+  Search,
+  Star,
 } from "lucide-react";
 import { useReducedMotion } from "@/lib/reduced-motion";
 
 /* ═════════════════════════════════════════════════════
    APPLE-GRADE MOTION CONSTANTS
-   Critically damped springs + Apple quintic ease-out
    ═════════════════════════════════════════════════════ */
 const APPLE_EASE = [0.22, 1, 0.36, 1] as const;
 const APPLE_SPRING = {
   type: "spring" as const,
-  stiffness: 440,
-  damping: 38,
+  stiffness: 420,
+  damping: 36,
   mass: 0.75,
 };
 
-interface ServiceMetric {
-  label: string;
-  value: string;
-}
-
-interface ServiceData {
-  id: string;
-  number: string;
-  shortTitle: string;
-  title: string;
-  tagline: string;
-  description: string;
-  badge?: string;
-  metrics: ServiceMetric[];
-  deliverables: string[];
-  ctaText: string;
-  icon: React.ElementType;
-}
-
-const SERVICES_DATA: ServiceData[] = [
-  {
-    id: "hospitality",
-    number: "01",
-    shortTitle: "Booking engines",
-    title: "Hospitality & direct booking systems",
-    tagline: "Eliminate OTA commissions and keep 100% of room revenue",
-    description:
-      "Bespoke hotel and resort booking websites engineered to convert casual visitors into confirmed direct guests. Features live room availability, instant WhatsApp inquiry flows, and direct payment processing.",
-    badge: "Core specialization",
-    metrics: [
-      { label: "Commission saved", value: "Up to 25%" },
-      { label: "Booking flow", value: "< 2 mins" },
-      { label: "Direct lift", value: "+38%" },
-    ],
-    deliverables: [
-      "Zero-commission direct booking engine",
-      "Instant WhatsApp inquiry pipeline",
-      "Room & suite visual showcases",
-      "Stripe & Razorpay payment integration",
-    ],
-    ctaText: "Get a booking site quote",
-    icon: Hotel,
-  },
-  {
-    id: "pms",
-    number: "02",
-    shortTitle: "Custom PMS",
-    title: "Property management systems (PMS)",
-    tagline: "Replace spreadsheets with a unified cloud operations platform",
-    description:
-      "Engineered specifically for front-desk teams, reservation managers, and hotel owners. Features a visual room matrix, real-time check-in/out calendar, POS restaurant billing, and automated GST compliance.",
-    badge: "Operations core",
-    metrics: [
-      { label: "Check-in speed", value: "3x faster" },
-      { label: "Architecture", value: "ACID multi-tenant" },
-      { label: "Tax billing", value: "Automated GST" },
-    ],
-    deliverables: [
-      "Visual room matrix & reservation grid",
-      "Automated POS billing & tax invoicing",
-      "Housekeeping & maintenance tracking",
-      "Exportable financial revenue analytics",
-    ],
-    ctaText: "Discuss a PMS build",
-    icon: Database,
-  },
-  {
-    id: "performance",
-    number: "03",
-    shortTitle: "Speed & SEO",
-    title: "High-performance websites",
-    tagline: "Rank on Google search and convert visitors with sub-second loads",
-    description:
-      "Modern Next.js 14 websites with server-side rendering, semantic schema markup (Hotel, LodgingBusiness, LocalBusiness), and optimized asset pipelines scoring 95+ across Core Web Vitals.",
-    metrics: [
-      { label: "Lighthouse score", value: "98-100" },
-      { label: "Edge TTFB", value: "< 45ms" },
-      { label: "Schema markup", value: "Rich snippets" },
-    ],
-    deliverables: [
-      "Full Core Web Vitals optimization",
-      "Structured JSON-LD schema for Google results",
-      "Custom responsive design (zero templates)",
-      "Editorial CMS integration for staff updates",
-    ],
-    ctaText: "Plan your website project",
-    icon: Zap,
-  },
-  {
-    id: "saas",
-    number: "04",
-    shortTitle: "Web applications",
-    title: "Interactive web applications & SaaS",
-    tagline: "Scalable cloud applications with role-based access and relational data",
-    description:
-      "Full-stack web software, internal administrative tools, client portals, and interactive business calculators. Built with type-safe TypeScript, relational PostgreSQL databases, and role-based access control.",
-    metrics: [
-      { label: "Stack", value: "Type-safe Next.js" },
-      { label: "Security", value: "Role-based RBAC" },
-      { label: "Database", value: "PostgreSQL RLS" },
-    ],
-    deliverables: [
-      "Role-based authentication & permissions",
-      "Relational database modeling & migrations",
-      "Third-party REST & webhook integrations",
-      "Interactive data dashboards & analytics",
-    ],
-    ctaText: "Explore web app architecture",
-    icon: Layers,
-  },
-];
-
 /* ═════════════════════════════════════════════════════
-   HELPER: Apple-Style Spring Odometer Number Counter
-   Snaps cleanly to exact target value without lingering
+   SHARED HELPER: Smooth Spring Odometer Number
    ═════════════════════════════════════════════════════ */
-function AppleRollingNumber({
+function RollingFigure({
   value,
   prefix = "",
   suffix = "",
-  locale = "en-IN",
   shouldReduceMotion,
 }: {
   value: number;
   prefix?: string;
   suffix?: string;
-  locale?: string;
   shouldReduceMotion: boolean;
 }) {
   const spring = useSpring(value, {
-    stiffness: 320,
-    damping: 34,
-    mass: 0.6,
+    stiffness: 300,
+    damping: 32,
+    mass: 0.65,
     restDelta: 0.5,
-    restSpeed: 2,
   });
-  const [displayValue, setDisplayValue] = useState(value);
+  const [display, setDisplay] = useState(value);
 
   useEffect(() => {
     if (shouldReduceMotion) {
-      setDisplayValue(value);
+      setDisplay(value);
       return;
     }
     spring.set(value);
-    const snapTimer = window.setTimeout(() => setDisplayValue(value), 420);
-    return () => window.clearTimeout(snapTimer);
+    const settle = window.setTimeout(() => setDisplay(value), 420);
+    return () => window.clearTimeout(settle);
   }, [value, spring, shouldReduceMotion]);
 
   useMotionValueEvent(spring, "change", (latest) => {
-    if (Math.abs(latest - value) < 1) {
-      setDisplayValue(value);
-    } else {
-      setDisplayValue(Math.round(latest));
-    }
+    setDisplay(Math.abs(latest - value) < 1 ? value : Math.round(latest));
   });
 
   return (
     <span className="tabular-nums whitespace-nowrap">
       {prefix}
-      {(shouldReduceMotion ? value : displayValue).toLocaleString(locale)}
+      {(shouldReduceMotion ? value : display).toLocaleString("en-IN")}
       {suffix}
     </span>
   );
 }
 
 /* ═════════════════════════════════════════════════════
-   ARTIFACT 1: Direct Booking Engine Calculator
+   MODULE 01: Direct Booking Revenue Router (Panorama)
+   Visually explains OTA 22% commission loss vs 0% Direct
    ═════════════════════════════════════════════════════ */
-function DirectBookingArtifact({
+function DirectBookingModule({
+  isInView,
   shouldReduceMotion,
 }: {
+  isInView: boolean;
   shouldReduceMotion: boolean;
 }) {
-  const [roomType, setRoomType] = useState<"deluxe" | "villa">("deluxe");
-  const [nights, setNights] = useState<number>(2);
+  const [routeMode, setRouteMode] = useState<"direct" | "ota">("direct");
+  const [userInteracted, setUserInteracted] = useState(false);
 
-  const roomConfig = {
-    deluxe: { name: "Deluxe Mountain Suite", short: "Deluxe Suite", rate: 4800 },
-    villa: { name: "Valley View Villa", short: "Valley Villa", rate: 7500 },
+  // Calm autonomous cycle to visually demonstrate both routes if user hasn't clicked yet
+  useEffect(() => {
+    if (!isInView || shouldReduceMotion || userInteracted) return;
+    const timer = window.setInterval(() => {
+      setRouteMode((prev) => (prev === "direct" ? "ota" : "direct"));
+    }, 4800);
+    return () => window.clearInterval(timer);
+  }, [isInView, shouldReduceMotion, userInteracted]);
+
+  const handleSelectRoute = (mode: "direct" | "ota") => {
+    setUserInteracted(true);
+    setRouteMode(mode);
   };
 
-  const currentRoom = roomConfig[roomType];
-  const stayTotal = currentRoom.rate * nights;
-  const otaLoss = Math.round(stayTotal * 0.18);
-  const netOtaPayout = stayTotal - otaLoss;
+  const isDirect = routeMode === "direct";
+  const hotelNet = isDirect ? 10000 : 7800;
+  const otaCut = isDirect ? 0 : 2200;
 
   return (
-    <div className="space-y-4">
-      {/* Header */}
-      <div className="flex items-center justify-between pb-3 border-b border-black/[0.08] dark:border-white/[0.08]">
-        <div className="flex items-center gap-2">
-          <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" />
-          <span className="text-xs font-mono text-text-secondary">
-            Direct booking savings calculator
-          </span>
-        </div>
-        <span className="text-xs font-mono text-accent font-medium tabular-nums">
-          0% OTA cut
-        </span>
-      </div>
-
-      {/* Apple Segmented Pill Controls */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <div className="space-y-1.5">
-          <span className="text-xs font-mono text-text-muted block">
-            Room category
-          </span>
-          <div className="grid grid-cols-2 p-1 rounded-lg bg-[#F2F2EF] dark:bg-white/[0.04] border border-black/[0.07] dark:border-white/[0.08] relative">
-            <motion.span
-              aria-hidden="true"
-              initial={false}
-              animate={{ x: roomType === "deluxe" ? "0%" : "100%" }}
-              transition={shouldReduceMotion ? { duration: 0 } : APPLE_SPRING}
-              className="pointer-events-none absolute top-1 bottom-1 left-1 w-[calc((100%-8px)/2)] rounded-md bg-white dark:bg-[#1E1E22] border border-black/[0.08] dark:border-white/[0.12] shadow-[0_1px_2px_rgba(0,0,0,0.06)]"
-            />
-            {(["deluxe", "villa"] as const).map((type) => {
-              const active = roomType === type;
-              return (
-                <button
-                  key={type}
-                  type="button"
-                  onClick={() => setRoomType(type)}
-                  className={`relative py-1.5 px-2 rounded-md text-xs font-medium cursor-pointer z-10 outline-none focus-visible:ring-2 focus-visible:ring-accent/40 transition-colors duration-150 ${
-                    active
-                      ? "text-text-primary"
-                      : "text-text-secondary hover:text-text-primary"
-                  }`}
-                >
-                  {roomConfig[type].short}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        <div className="space-y-1.5">
-          <span className="text-xs font-mono text-text-muted block">
-            Stay duration
-          </span>
-          <div className="grid grid-cols-4 p-1 rounded-lg bg-[#F2F2EF] dark:bg-white/[0.04] border border-black/[0.07] dark:border-white/[0.08] relative">
-            <motion.span
-              aria-hidden="true"
-              initial={false}
-              animate={{ x: `${[1, 2, 3, 5].indexOf(nights) * 100}%` }}
-              transition={shouldReduceMotion ? { duration: 0 } : APPLE_SPRING}
-              className="pointer-events-none absolute top-1 bottom-1 left-1 w-[calc((100%-8px)/4)] rounded-md bg-white dark:bg-[#1E1E22] border border-black/[0.08] dark:border-white/[0.12] shadow-[0_1px_2px_rgba(0,0,0,0.06)]"
-            />
-            {[1, 2, 3, 5].map((n) => {
-              const active = nights === n;
-              return (
-                <button
-                  key={n}
-                  type="button"
-                  onClick={() => setNights(n)}
-                  className={`relative py-1.5 rounded-md text-xs font-mono cursor-pointer z-10 outline-none focus-visible:ring-2 focus-visible:ring-accent/40 transition-colors duration-150 ${
-                    active
-                      ? "text-text-primary font-medium"
-                      : "text-text-secondary hover:text-text-primary"
-                  }`}
-                >
-                  {n}N
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      </div>
-
-      {/* Ledger & Revenue Split Visualizer */}
-      <div className="rounded-xl p-4 bg-[#F7F7F5] dark:bg-[#0A0A0B] border border-black/[0.07] dark:border-white/[0.08] space-y-3">
-        <div className="flex items-center justify-between text-xs">
-          <span className="text-text-secondary">
-            {currentRoom.name} · {nights} {nights === 1 ? "night" : "nights"}
-          </span>
-          <span className="font-mono text-text-primary font-medium">
-            <AppleRollingNumber
-              value={stayTotal}
-              prefix="₹"
-              shouldReduceMotion={shouldReduceMotion}
-            />
-          </span>
-        </div>
-
-        {/* Visual Split Bar: 82% Base Payout vs 18% OTA Cut Saved */}
-        <div className="space-y-1.5">
-          <div className="h-2 w-full rounded-full bg-black/[0.06] dark:bg-white/[0.08] overflow-hidden flex gap-0.5 p-[1px]">
-            <div className="h-full w-[82%] rounded-l-full bg-[#1C1D21] dark:bg-[#D4D4D8]" />
-            <motion.div
-              key={`${roomType}-${nights}-bar`}
-              initial={shouldReduceMotion ? false : { scaleX: 0.7 }}
-              animate={{ scaleX: 1 }}
-              transition={APPLE_SPRING}
-              style={{ transformOrigin: "left" }}
-              className="h-full w-[18%] rounded-r-full bg-emerald-500"
-            />
-          </div>
-          <div className="flex items-center justify-between text-xs font-mono text-text-muted">
-            <span>
-              Base payout:{" "}
-              <AppleRollingNumber
-                value={netOtaPayout}
-                prefix="₹"
-                shouldReduceMotion={shouldReduceMotion}
-              />
-            </span>
-            <span className="text-red-500 dark:text-red-400">
-              OTA cut avoided:{" "}
-              <AppleRollingNumber
-                value={otaLoss}
-                prefix="-₹"
-                shouldReduceMotion={shouldReduceMotion}
-              />
-            </span>
-          </div>
-        </div>
-
-        <div className="pt-2.5 border-t border-black/[0.06] dark:border-white/[0.06] flex items-center justify-between">
-          <span className="text-xs font-medium text-text-primary flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-emerald-500" />
-            Direct retention kept
-          </span>
-          <span className="font-mono text-sm font-medium text-emerald-600 dark:text-emerald-400">
-            <AppleRollingNumber
-              value={otaLoss}
-              prefix="+₹"
-              suffix=" saved"
-              shouldReduceMotion={shouldReduceMotion}
-            />
-          </span>
-        </div>
-      </div>
-
-      {/* Quiet WhatsApp Dispatch Preview */}
-      <div className="p-3.5 rounded-xl bg-[#F7F7F5] dark:bg-white/[0.03] border border-black/[0.07] dark:border-white/[0.08] flex items-center justify-between gap-3">
-        <div className="flex items-center gap-3 min-w-0">
-          <div className="w-8 h-8 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
-            <MessageSquare size={16} strokeWidth={1.5} />
-          </div>
-          <div className="min-w-0">
-            <div className="text-xs font-medium text-text-primary truncate">
-              WhatsApp direct inquiry
+    <div className="lg:col-span-12 rounded-2xl bg-white dark:bg-[#0E0E10] border border-black/[0.08] dark:border-white/[0.09] p-6 sm:p-8 shadow-[0_8px_28px_rgba(0,0,0,0.03)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        {/* Left Copy + Tactile Route Valve Switch */}
+        <div className="lg:col-span-5 flex flex-col justify-between space-y-6">
+          <div>
+            <div className="flex items-center gap-2.5 mb-3">
+              <span className="font-mono text-xs font-medium text-accent tabular-nums">
+                01
+              </span>
+              <span className="text-xs font-mono text-text-muted">
+                Hospitality &amp; direct booking systems
+              </span>
+              <span className="text-xs font-mono px-2 py-0.5 rounded-md text-accent bg-[#B9823F]/10 dark:bg-[#C99552]/15">
+                Core focus
+              </span>
             </div>
-            <motion.p
-              key={`${roomType}-${nights}`}
-              initial={{ opacity: shouldReduceMotion ? 1 : 0.3, y: shouldReduceMotion ? 0 : 2 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.2, ease: APPLE_EASE }}
-              className="text-xs text-text-secondary truncate mt-0.5"
-            >
-              &quot;Booking {currentRoom.name} for {nights}N direct&quot;
-            </motion.p>
+
+            <h3 className="text-xl sm:text-2xl font-medium text-text-primary tracking-[-0.025em] leading-snug">
+              Eliminate 22% OTA commission cuts on every stay
+            </h3>
+
+            <p className="mt-2.5 text-sm text-text-secondary leading-relaxed">
+              Toggle the booking channel to watch how third-party aggregators siphon margin away from your property versus keeping 100% via direct website &amp; WhatsApp bookings.
+            </p>
+          </div>
+
+          {/* Interactive Channel Switcher */}
+          <div className="space-y-3">
+            <div className="grid grid-cols-2 p-1 rounded-xl bg-[#F2F2EF] dark:bg-white/[0.04] border border-black/[0.07] dark:border-white/[0.08] relative">
+              <motion.span
+                aria-hidden="true"
+                initial={false}
+                animate={{ x: isDirect ? "0%" : "100%" }}
+                transition={shouldReduceMotion ? { duration: 0 } : APPLE_SPRING}
+                className="pointer-events-none absolute top-1 bottom-1 left-1 w-[calc((100%-8px)/2)] rounded-lg bg-white dark:bg-[#1C1C20] border border-black/[0.08] dark:border-white/[0.12] shadow-[0_1px_3px_rgba(0,0,0,0.06)]"
+              />
+              <button
+                type="button"
+                onClick={() => handleSelectRoute("direct")}
+                className={`relative py-2 px-3 rounded-lg text-xs font-medium cursor-pointer z-10 outline-none focus-visible:ring-2 focus-visible:ring-accent/40 transition-colors duration-150 ${
+                  isDirect
+                    ? "text-text-primary"
+                    : "text-text-secondary hover:text-text-primary"
+                }`}
+              >
+                Your direct site
+              </button>
+              <button
+                type="button"
+                onClick={() => handleSelectRoute("ota")}
+                className={`relative py-2 px-3 rounded-lg text-xs font-medium cursor-pointer z-10 outline-none focus-visible:ring-2 focus-visible:ring-accent/40 transition-colors duration-150 ${
+                  !isDirect
+                    ? "text-text-primary"
+                    : "text-text-secondary hover:text-text-primary"
+                }`}
+              >
+                OTA middleman
+              </button>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+              <div className="text-xs font-mono text-text-muted">
+                Direct capture lift:{" "}
+                <span className="text-text-primary font-medium whitespace-nowrap">
+                  +₹2,200 / stay
+                </span>
+              </div>
+              <a
+                href="#contact"
+                className="inline-flex items-center gap-1.5 text-xs font-medium text-accent hover:text-accent-hover transition-colors outline-none focus-visible:ring-2 focus-visible:ring-accent/40 rounded-sm whitespace-nowrap"
+              >
+                <span>Quote booking engine</span>
+                <ArrowRight size={13} strokeWidth={1.75} />
+              </a>
+            </div>
           </div>
         </div>
-        <span className="text-xs font-mono text-emerald-600 dark:text-emerald-400 shrink-0 font-medium">
-          Instant lead
-        </span>
+
+        {/* Right Moving Canvas: Revenue Flow Diagram */}
+        <div className="lg:col-span-7 rounded-xl bg-[#F7F7F5] dark:bg-[#080809] border border-black/[0.07] dark:border-white/[0.08] p-4 sm:p-6 space-y-5 overflow-hidden">
+          {/* Flow Diagram Header */}
+          <div className="flex items-center justify-between text-xs font-mono pb-3 border-b border-black/[0.06] dark:border-white/[0.06]">
+            <span className="text-text-secondary flex items-center gap-2">
+              <span
+                className={`w-2 h-2 rounded-full transition-colors duration-300 ${
+                  isDirect ? "bg-emerald-500" : "bg-red-500"
+                }`}
+              />
+              {isDirect
+                ? "Direct booking route · Zero commission leak"
+                : "OTA aggregator route · 22% fee siphoned"}
+            </span>
+            <span className="text-text-muted hidden sm:inline">Live flow simulation</span>
+          </div>
+
+          {/* 3-Node Horizontal Conveyor + Split Valve */}
+          <div className="relative py-2">
+            <div className="grid grid-cols-12 items-center gap-2">
+              {/* Node 1: Guest Payment Source */}
+              <div className="col-span-4 sm:col-span-3 p-3 rounded-xl bg-white dark:bg-[#121215] border border-black/[0.08] dark:border-white/[0.09] text-center relative z-10">
+                <div className="text-[11px] sm:text-xs font-mono text-text-muted">
+                  Guest pays
+                </div>
+                <div className="text-sm sm:text-base font-mono font-medium text-text-primary mt-0.5 tabular-nums">
+                  ₹10,000
+                </div>
+              </div>
+
+              {/* Conduit 1 -> Splitter Valve -> Conduit 2 */}
+              <div className="col-span-4 sm:col-span-6 relative h-16 flex items-center justify-center">
+                {/* Main Horizontal Rail */}
+                <div className="w-full h-[2px] bg-black/[0.08] dark:bg-white/[0.1] relative overflow-hidden rounded-full">
+                  {isInView && !shouldReduceMotion && (
+                    <motion.div
+                      key={`packet-main-${routeMode}`}
+                      initial={{ x: "-20%" }}
+                      animate={{ x: "120%" }}
+                      transition={{
+                        duration: 1.8,
+                        repeat: Infinity,
+                        ease: "linear",
+                      }}
+                      className={`absolute top-1/2 -translate-y-1/2 w-10 h-1 rounded-full ${
+                        isDirect ? "bg-emerald-500" : "bg-accent"
+                      }`}
+                    />
+                  )}
+                </div>
+
+                {/* Mechanical Gate Valve at Center */}
+                <motion.div
+                  animate={{
+                    borderColor: isDirect
+                      ? "rgba(16, 185, 129, 0.45)"
+                      : "rgba(239, 68, 68, 0.45)",
+                  }}
+                  transition={{ duration: 0.25 }}
+                  className="absolute px-2.5 py-1 rounded-lg bg-white dark:bg-[#161619] border text-center shadow-2xs z-10"
+                >
+                  <div className="text-[11px] font-mono font-medium text-text-primary whitespace-nowrap">
+                    {isDirect ? "0% Toll" : "22% Split"}
+                  </div>
+                </motion.div>
+
+                {/* Downward Siphon Branch Indicator when OTA Mode Active */}
+                <motion.div
+                  initial={false}
+                  animate={{
+                    opacity: isDirect ? 0.12 : 1,
+                    scaleY: isDirect ? 0.45 : 1,
+                  }}
+                  transition={APPLE_SPRING}
+                  style={{ transformOrigin: "top" }}
+                  className="absolute top-1/2 left-1/2 -translate-x-1/2 w-[2px] h-8 bg-red-500/60"
+                >
+                  {!isDirect && isInView && !shouldReduceMotion && (
+                    <motion.div
+                      animate={{ y: [0, 26], opacity: [1, 0] }}
+                      transition={{
+                        duration: 1.05,
+                        repeat: Infinity,
+                        ease: "linear",
+                      }}
+                      className="w-1.5 h-1.5 rounded-full bg-red-500 -ml-[2px]"
+                    />
+                  )}
+                </motion.div>
+              </div>
+
+              {/* Node 3: Hotel Property Bank Account */}
+              <motion.div
+                animate={{
+                  borderColor: isDirect
+                    ? "rgba(16, 185, 129, 0.35)"
+                    : "rgba(120, 120, 130, 0.25)",
+                }}
+                transition={{ duration: 0.3 }}
+                className="col-span-4 sm:col-span-3 p-3 rounded-xl bg-white dark:bg-[#121215] border text-center relative z-10"
+              >
+                <div className="text-[11px] sm:text-xs font-mono text-text-muted">
+                  Hotel keeps
+                </div>
+                <div
+                  className={`text-sm sm:text-base font-mono font-medium mt-0.5 transition-colors duration-200 ${
+                    isDirect
+                      ? "text-emerald-600 dark:text-emerald-400"
+                      : "text-text-primary"
+                  }`}
+                >
+                  <RollingFigure
+                    value={hotelNet}
+                    prefix="₹"
+                    shouldReduceMotion={shouldReduceMotion}
+                  />
+                </div>
+              </motion.div>
+            </div>
+
+            {/* Bottom Branch Row: Either OTA Drain Box OR Direct WhatsApp Lead Card */}
+            <div className="mt-4 pt-3 flex items-center justify-between gap-3 rounded-xl px-4 py-3 bg-white dark:bg-[#121215] border border-black/[0.07] dark:border-white/[0.08]">
+              {isDirect ? (
+                <>
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <div className="w-7 h-7 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+                      <MessageSquare size={14} strokeWidth={1.6} />
+                    </div>
+                    <div className="min-w-0">
+                      <div className="text-xs font-medium text-text-primary truncate">
+                        Instant WhatsApp reservation synced
+                      </div>
+                      <div className="text-xs text-text-muted truncate">
+                        Direct Razorpay confirmation · Guest phone captured
+                      </div>
+                    </div>
+                  </div>
+                  <span className="text-xs font-mono font-medium text-emerald-600 dark:text-emerald-400 shrink-0 tabular-nums">
+                    +₹2,200 saved
+                  </span>
+                </>
+              ) : (
+                <>
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <div className="w-7 h-7 rounded-lg bg-red-500/10 text-red-500 flex items-center justify-center shrink-0">
+                      <span className="font-mono text-xs font-medium">%</span>
+                    </div>
+                    <div className="min-w-0">
+                      <div className="text-xs font-medium text-text-primary truncate">
+                        Lost to OTA marketplace fees
+                      </div>
+                      <div className="text-xs text-text-muted truncate">
+                        Guest owns OTA account instead of your hotel CRM
+                      </div>
+                    </div>
+                  </div>
+                  <span className="text-xs font-mono font-medium text-red-500 dark:text-red-400 shrink-0 tabular-nums">
+                    -<RollingFigure value={otaCut} prefix="₹" shouldReduceMotion={shouldReduceMotion} /> lost
+                  </span>
+                </>
+              )}
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   );
 }
 
 /* ═════════════════════════════════════════════════════
-   ARTIFACT 2: Custom PMS Live Matrix Grid
+   MODULE 02: Custom PMS Synchronized Domino Cascade
+   Shows 1 action rippling through Rooms -> Kitchen POS -> GST
    ═════════════════════════════════════════════════════ */
-function PMSMatrixArtifact({
+function PMSDominoModule({
+  isInView,
   shouldReduceMotion,
 }: {
+  isInView: boolean;
   shouldReduceMotion: boolean;
 }) {
-  const [selectedRoom, setSelectedRoom] = useState<string>("101");
+  // Step 0: Resting, Step 1: Room 102 Check-in, Step 2: Kitchen POS added, Step 3: Auto GST Invoice finalized
+  const [step, setStep] = useState<number>(3);
+  const [cycleKey, setCycleKey] = useState<number>(0);
 
-  const rooms = [
-    {
-      id: "101",
-      name: "Room 101",
-      type: "Deluxe Mountain",
-      guest: "Vikram Sharma",
-      status: "Occupied",
-      dotColor: "bg-emerald-500",
-      statusText: "text-emerald-600 dark:text-emerald-400",
-      timing: "Check-out 11:00 AM",
-      bill: 9600,
-    },
-    {
-      id: "102",
-      name: "Room 102",
-      type: "Alpine Suite",
-      guest: "Ananya Roy",
-      status: "Reserved",
-      dotColor: "bg-amber-500",
-      statusText: "text-accent",
-      timing: "Check-in 2:00 PM",
-      bill: 14200,
-    },
-    {
-      id: "103",
-      name: "Room 103",
-      type: "Valley Villa",
-      guest: "Vacant clean",
-      status: "Available",
-      dotColor: "bg-sky-500",
-      statusText: "text-sky-600 dark:text-sky-400",
-      timing: "Housekeeping verified",
-      bill: 0,
-    },
-    {
-      id: "201",
-      name: "Room 201",
-      type: "Standard Queen",
-      guest: "Arjun Verma",
-      status: "Occupied",
-      dotColor: "bg-emerald-500",
-      statusText: "text-emerald-600 dark:text-emerald-400",
-      timing: "Stayover · Day 2 of 3",
-      bill: 7200,
-    },
-  ];
+  useEffect(() => {
+    if (!isInView || shouldReduceMotion) {
+      setStep(3);
+      return;
+    }
 
-  const active = rooms.find((r) => r.id === selectedRoom) || rooms[0];
+    // Run clean 3-stage domino sequence every 6 seconds
+    let t1: number, t2: number, t3: number;
+    const runSequence = () => {
+      setStep(0);
+      t1 = window.setTimeout(() => setStep(1), 500);
+      t2 = window.setTimeout(() => setStep(2), 1600);
+      t3 = window.setTimeout(() => setStep(3), 2700);
+    };
+
+    runSequence();
+    const loop = window.setInterval(runSequence, 6200);
+
+    return () => {
+      window.clearTimeout(t1);
+      window.clearTimeout(t2);
+      window.clearTimeout(t3);
+      window.clearInterval(loop);
+    };
+  }, [isInView, shouldReduceMotion, cycleKey]);
+
+  const billedAmount = step === 0 ? 0 : step === 1 ? 4800 : step === 2 ? 6250 : 7000;
 
   return (
-    <div className="space-y-4">
-      {/* Header */}
-      <div className="flex items-center justify-between pb-3 border-b border-black/[0.08] dark:border-white/[0.08]">
-        <div className="flex items-center gap-2">
-          <span className="w-2 h-2 rounded-full bg-accent shrink-0" />
-          <span className="text-xs font-mono text-text-secondary">
-            Grove PMS · Front-desk room matrix
-          </span>
+    <div className="lg:col-span-7 rounded-2xl bg-white dark:bg-[#0E0E10] border border-black/[0.08] dark:border-white/[0.09] p-6 sm:p-8 shadow-[0_8px_28px_rgba(0,0,0,0.03)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] flex flex-col justify-between space-y-6">
+      {/* Header + Interactive Trigger */}
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div className="max-w-lg">
+          <div className="flex items-center gap-2.5 mb-2.5">
+            <span className="font-mono text-xs font-medium text-accent tabular-nums">
+              02
+            </span>
+            <span className="text-xs font-mono text-text-muted">
+              Custom PMS &amp; hotel operations
+            </span>
+          </div>
+          <h3 className="text-xl font-medium text-text-primary tracking-[-0.025em] leading-snug">
+            Check-in, dining POS, and GST billing move together
+          </h3>
+          <p className="mt-2 text-sm text-text-secondary leading-relaxed">
+            When a guest checks into Room 102, your room grid, restaurant orders, and tax invoices sync automatically without spreadsheet reconciliations.
+          </p>
         </div>
-        <span className="text-xs font-mono text-text-muted">Live folio sync</span>
-      </div>
 
-      {/* Interactive Room Grid */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-        {rooms.map((r) => {
-          const isSelected = r.id === selectedRoom;
-          return (
-            <motion.button
-              key={r.id}
-              type="button"
-              whileTap={shouldReduceMotion ? {} : { scale: 0.98 }}
-              onClick={() => setSelectedRoom(r.id)}
-              className={`p-3 rounded-xl text-left cursor-pointer relative outline-none focus-visible:ring-2 focus-visible:ring-accent/40 border transition-[background-color,border-color,box-shadow] duration-200 ${
-                isSelected
-                  ? "bg-white dark:bg-[#18191D] border-accent shadow-[0_2px_8px_rgba(0,0,0,0.05)]"
-                  : "bg-[#F7F7F5] dark:bg-white/[0.025] border-black/[0.07] dark:border-white/[0.07] hover:bg-[#F1F1EE] dark:hover:bg-white/[0.05]"
-              }`}
-            >
-              <div className="flex items-center justify-between gap-1 mb-1">
-                <span className="font-mono text-xs font-medium text-text-primary tabular-nums">
-                  {r.id}
-                </span>
-                <span className={`w-1.5 h-1.5 rounded-full ${r.dotColor}`} />
-              </div>
-              <div className="text-xs text-text-secondary truncate font-medium">
-                {r.guest}
-              </div>
-              <div className={`text-xs font-mono mt-0.5 ${r.statusText}`}>
-                {r.status}
-              </div>
-            </motion.button>
-          );
-        })}
-      </div>
-
-      {/* Selected Room Folio Inspector */}
-      <div className="rounded-xl p-4 bg-[#F7F7F5] dark:bg-[#0A0A0B] border border-black/[0.07] dark:border-white/[0.08] overflow-hidden min-h-[124px]">
-        <motion.div
-          key={active.id}
-          initial={shouldReduceMotion ? false : { opacity: 0, y: 5 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.22, ease: APPLE_EASE }}
-          className="space-y-2.5"
+        <button
+          type="button"
+          onClick={() => setCycleKey((k) => k + 1)}
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#F2F2EF] dark:bg-white/[0.05] hover:bg-[#E7E7E2] dark:hover:bg-white/[0.09] border border-black/[0.07] dark:border-white/[0.08] text-xs font-mono text-text-primary cursor-pointer transition-colors duration-150 shrink-0 outline-none focus-visible:ring-2 focus-visible:ring-accent/40"
         >
-          <div className="flex items-center justify-between text-xs pb-2 border-b border-black/[0.06] dark:border-white/[0.06]">
-            <span className="font-medium text-text-primary">
-              {active.name} · {active.type}
-            </span>
-            <span className={`text-xs font-mono font-medium ${active.statusText}`}>
-              {active.status}
-            </span>
+          <RotateCw size={12} strokeWidth={1.75} className="text-accent" />
+          <span>Simulate check-in</span>
+        </button>
+      </div>
+
+      {/* Synchronized 3-Stage Domino Visual */}
+      <div className="rounded-xl bg-[#F7F7F5] dark:bg-[#080809] border border-black/[0.07] dark:border-white/[0.08] p-4 sm:p-5 space-y-4">
+        {/* Top Choreography Step Indicator Rail */}
+        <div className="grid grid-cols-3 sm:flex items-center justify-between gap-2 text-[11px] sm:text-xs font-mono">
+          {[
+            { num: 1, label: "1. Rm 102 Check-in", short: "1. Check-in" },
+            { num: 2, label: "2. Kitchen POS Sync", short: "2. POS Sync" },
+            { num: 3, label: "3. Auto GST Ready", short: "3. GST Bill" },
+          ].map((item, idx) => {
+            const active = step >= item.num;
+            return (
+              <React.Fragment key={item.num}>
+                <div
+                  className={`flex items-center gap-1.5 min-w-0 transition-colors duration-200 ${
+                    active ? "text-text-primary font-medium" : "text-text-muted"
+                  }`}
+                >
+                  <span
+                    className={`w-1.5 h-1.5 rounded-full shrink-0 transition-colors duration-200 ${
+                      active ? "bg-emerald-500" : "bg-black/15 dark:bg-white/15"
+                    }`}
+                  />
+                  <span className="hidden sm:inline truncate">{item.label}</span>
+                  <span className="sm:hidden truncate">{item.short}</span>
+                </div>
+                {idx < 2 && (
+                  <div className="hidden sm:block flex-1 h-[1px] bg-black/[0.08] dark:bg-white/[0.08] relative overflow-hidden">
+                    <motion.div
+                      initial={false}
+                      animate={{ scaleX: step > item.num ? 1 : 0 }}
+                      transition={{ duration: 0.45, ease: APPLE_EASE }}
+                      style={{ transformOrigin: "left" }}
+                      className="absolute inset-0 bg-emerald-500"
+                    />
+                  </div>
+                )}
+              </React.Fragment>
+            );
+          })}
+        </div>
+
+        {/* 3 Interlocking Sub-Panels */}
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          {/* Sub-Panel A: Visual Room Matrix */}
+          <div className="p-3.5 rounded-xl bg-white dark:bg-[#121215] border border-black/[0.07] dark:border-white/[0.08] space-y-2.5">
+            <div className="flex items-center justify-between text-xs font-mono text-text-muted">
+              <span className="flex items-center gap-1.5">
+                <BedDouble size={13} strokeWidth={1.6} />
+                Room grid
+              </span>
+              <span>Live</span>
+            </div>
+
+            <div className="grid grid-cols-2 gap-1.5">
+              {[
+                { id: "101", occupied: true },
+                { id: "102", occupied: step >= 1, highlight: true },
+                { id: "103", occupied: false },
+                { id: "104", occupied: true },
+              ].map((r) => (
+                <motion.div
+                  key={r.id}
+                  animate={
+                    r.highlight
+                      ? {
+                          borderColor:
+                            step >= 1
+                              ? "rgba(16, 185, 129, 0.5)"
+                              : "rgba(185, 130, 63, 0.35)",
+                        }
+                      : undefined
+                  }
+                  className={`px-2 py-1.5 rounded-lg border text-xs font-mono flex items-center justify-between ${
+                    r.highlight && step >= 1
+                      ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
+                      : r.occupied
+                      ? "bg-[#F7F7F5] dark:bg-white/[0.03] border-black/[0.06] dark:border-white/[0.07] text-text-secondary"
+                      : "bg-[#F7F7F5] dark:bg-white/[0.02] border-black/[0.05] dark:border-white/[0.05] text-text-muted"
+                  }`}
+                >
+                  <span className="tabular-nums">{r.id}</span>
+                  <span
+                    className={`w-1.5 h-1.5 rounded-full ${
+                      r.occupied ? "bg-emerald-500" : "bg-accent"
+                    }`}
+                  />
+                </motion.div>
+              ))}
+            </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-3 text-xs">
-            <div>
-              <span className="text-xs font-mono text-text-muted block">
-                Guest folio
+          {/* Sub-Panel B: Kitchen & Room Service POS */}
+          <div className="p-3.5 rounded-xl bg-white dark:bg-[#121215] border border-black/[0.07] dark:border-white/[0.08] flex flex-col justify-between space-y-2.5">
+            <div className="flex items-center justify-between text-xs font-mono text-text-muted">
+              <span className="flex items-center gap-1.5">
+                <Utensils size={13} strokeWidth={1.6} />
+                Kitchen POS
               </span>
-              <span className="text-text-primary font-medium">{active.guest}</span>
+              <span>Rm 102</span>
             </div>
-            <div>
-              <span className="text-xs font-mono text-text-muted block">
-                Operational state
-              </span>
-              <span className="text-text-secondary">{active.timing}</span>
+
+            <div className="space-y-1.5 text-xs">
+              <motion.div
+                animate={{ opacity: step >= 1 ? 1 : 0.35, y: step >= 1 ? 0 : 4 }}
+                transition={{ duration: 0.25, ease: APPLE_EASE }}
+                className="flex items-center justify-between font-mono text-text-secondary"
+              >
+                <span>Suite night</span>
+                <span className="tabular-nums">₹4,800</span>
+              </motion.div>
+              <motion.div
+                animate={{
+                  opacity: step >= 2 ? 1 : 0.2,
+                  x: step >= 2 ? 0 : -6,
+                }}
+                transition={{ duration: 0.3, ease: APPLE_EASE }}
+                className="flex items-center justify-between font-mono text-emerald-600 dark:text-emerald-400"
+              >
+                <span>+ Dining tray</span>
+                <span className="tabular-nums">₹1,450</span>
+              </motion.div>
             </div>
           </div>
 
-          <div className="pt-2 flex items-center justify-between text-xs border-t border-black/[0.06] dark:border-white/[0.05]">
-            <span className="text-text-muted font-mono">
-              Billed revenue (incl. GST)
+          {/* Sub-Panel C: Automated GST Folio */}
+          <div className="p-3.5 rounded-xl bg-white dark:bg-[#121215] border border-black/[0.07] dark:border-white/[0.08] flex flex-col justify-between space-y-2.5">
+            <div className="flex items-center justify-between text-xs font-mono text-text-muted">
+              <span className="flex items-center gap-1.5">
+                <Receipt size={13} strokeWidth={1.6} />
+                Tax invoice
+              </span>
+              <motion.span
+                animate={{ opacity: step >= 3 ? 1 : 0.3 }}
+                className="text-accent"
+              >
+                12% GST
+              </motion.span>
+            </div>
+
+            <div>
+              <div className="text-xs text-text-muted font-mono">Folio total</div>
+              <div className="text-base font-mono font-medium text-text-primary mt-0.5">
+                <RollingFigure
+                  value={billedAmount}
+                  prefix="₹"
+                  shouldReduceMotion={shouldReduceMotion}
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ═════════════════════════════════════════════════════
+   MODULE 03: Sub-Second Speed & Search Elevation
+   Live speed benchmark + Google Rich Result lift
+   ═════════════════════════════════════════════════════ */
+function SpeedSeoModule({
+  isInView,
+  shouldReduceMotion,
+}: {
+  isInView: boolean;
+  shouldReduceMotion: boolean;
+}) {
+  const [raceRun, setRaceRun] = useState(1);
+  const [winnerSettled, setWinnerSettled] = useState(true);
+
+  useEffect(() => {
+    if (!isInView || shouldReduceMotion) {
+      setWinnerSettled(true);
+      return;
+    }
+
+    setWinnerSettled(false);
+    const t = window.setTimeout(() => setWinnerSettled(true), 780);
+    return () => window.clearTimeout(t);
+  }, [isInView, shouldReduceMotion, raceRun]);
+
+  return (
+    <div className="lg:col-span-5 rounded-2xl bg-white dark:bg-[#0E0E10] border border-black/[0.08] dark:border-white/[0.09] p-6 sm:p-8 shadow-[0_8px_28px_rgba(0,0,0,0.03)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] flex flex-col justify-between space-y-6">
+      <div className="flex items-start justify-between gap-3">
+        <div>
+          <div className="flex items-center gap-2.5 mb-2.5">
+            <span className="font-mono text-xs font-medium text-accent tabular-nums">
+              03
             </span>
-            <span className="font-mono text-sm font-medium text-text-primary">
-              <AppleRollingNumber
-                value={active.bill}
-                prefix="₹"
-                shouldReduceMotion={shouldReduceMotion}
+            <span className="text-xs font-mono text-text-muted">
+              Speed &amp; Google SEO
+            </span>
+          </div>
+          <h3 className="text-xl font-medium text-text-primary tracking-[-0.025em] leading-snug">
+            Sub-second speed lifts your Google rank
+          </h3>
+          <p className="mt-2 text-sm text-text-secondary leading-relaxed">
+            Server-rendered Next.js pages load before bloated builders finish downloading, pairing Core Web Vitals speed with rich Hotel JSON-LD markup.
+          </p>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => setRaceRun((r) => r + 1)}
+          aria-label="Replay speed test"
+          className="p-2 rounded-lg bg-[#F2F2EF] dark:bg-white/[0.05] hover:bg-[#E7E7E2] dark:hover:bg-white/[0.09] border border-black/[0.07] dark:border-white/[0.08] text-text-secondary hover:text-text-primary cursor-pointer transition-colors duration-150 shrink-0 outline-none focus-visible:ring-2 focus-visible:ring-accent/40"
+        >
+          <RotateCw size={14} strokeWidth={1.6} />
+        </button>
+      </div>
+
+      {/* Live Dual Benchmark Tracks */}
+      <div className="rounded-xl bg-[#F7F7F5] dark:bg-[#080809] border border-black/[0.07] dark:border-white/[0.08] p-4 space-y-4">
+        <div className="space-y-3">
+          {/* Next.js Site Track */}
+          <div className="space-y-1.5">
+            <div className="flex items-center justify-between text-xs font-mono">
+              <span className="text-text-primary font-medium">Next.js Direct Build</span>
+              <span className="text-emerald-600 dark:text-emerald-400 tabular-nums">
+                0.68s · 99 score
+              </span>
+            </div>
+            <div className="h-2 w-full rounded-full bg-black/[0.07] dark:bg-white/[0.08] overflow-hidden">
+              <motion.div
+                key={`fast-${raceRun}`}
+                initial={{ width: shouldReduceMotion ? "100%" : "0%" }}
+                animate={isInView ? { width: "100%" } : undefined}
+                transition={{ duration: shouldReduceMotion ? 0 : 0.68, ease: APPLE_EASE }}
+                className="h-full rounded-full bg-emerald-500"
               />
+            </div>
+          </div>
+
+          {/* Heavy Template Track */}
+          <div className="space-y-1.5">
+            <div className="flex items-center justify-between text-xs font-mono">
+              <span className="text-text-muted">Generic bloated site</span>
+              <span className="text-text-muted tabular-nums">3.80s load</span>
+            </div>
+            <div className="h-2 w-full rounded-full bg-black/[0.07] dark:bg-white/[0.08] overflow-hidden">
+              <motion.div
+                key={`slow-${raceRun}`}
+                initial={{ width: shouldReduceMotion ? "42%" : "0%" }}
+                animate={isInView ? { width: "42%" } : undefined}
+                transition={{ duration: shouldReduceMotion ? 0 : 2.8, ease: "linear" }}
+                className="h-full rounded-full bg-black/25 dark:bg-white/25"
+              />
+            </div>
+          </div>
+        </div>
+
+        {/* Google Schema Result Card Rising into #1 Slot */}
+        <motion.div
+          animate={{
+            y: winnerSettled ? 0 : 6,
+            borderColor: winnerSettled
+              ? "rgba(16, 185, 129, 0.35)"
+              : "rgba(0, 0, 0, 0.08)",
+          }}
+          transition={APPLE_SPRING}
+          className="p-3 rounded-xl bg-white dark:bg-[#121215] border space-y-1.5"
+        >
+          <div className="flex items-center justify-between text-xs font-mono">
+            <span className="text-text-muted flex items-center gap-1.5">
+              <Search size={12} strokeWidth={1.6} />
+              Google Hotel Schema
             </span>
+            <span className="text-emerald-600 dark:text-emerald-400 font-medium">
+              Rank #1 Direct
+            </span>
+          </div>
+          <div className="text-xs font-medium text-text-primary truncate">
+            Hotel Greenery View · Official Booking Site
+          </div>
+          <div className="flex items-center gap-2 text-xs font-mono text-text-secondary">
+            <span className="flex items-center gap-1 text-accent">
+              <Star size={11} className="fill-accent" />
+              4.9
+            </span>
+            <span>·</span>
+            <span>Rooms from ₹4,800</span>
+            <span>·</span>
+            <span className="text-emerald-600 dark:text-emerald-400">Free perks</span>
           </div>
         </motion.div>
       </div>
@@ -550,257 +723,180 @@ function PMSMatrixArtifact({
 }
 
 /* ═════════════════════════════════════════════════════
-   ARTIFACT 3: Lighthouse Speed & SEO Telemetry
+   MODULE 04: Web Apps & Interactive RBAC Signal Hub
+   Animated Keycard Token unlocking Postgres RLS nodes
    ═════════════════════════════════════════════════════ */
-function PerformanceArtifact({
+function RBACHubModule({
+  isInView,
   shouldReduceMotion,
 }: {
+  isInView: boolean;
   shouldReduceMotion: boolean;
 }) {
-  const scores = [
-    { label: "Performance", score: 99 },
-    { label: "Accessibility", score: 100 },
-    { label: "Best practices", score: 100 },
-    { label: "SEO audit", score: 100 },
-  ];
+  const [role, setRole] = useState<"owner" | "staff" | "guest">("owner");
+  const [userClicked, setUserClicked] = useState(false);
 
-  const vitals = [
-    { label: "Edge TTFB", value: "38ms", pct: "28%" },
-    { label: "First paint", value: "0.40s", pct: "54%" },
-    { label: "Largest paint", value: "0.68s", pct: "78%" },
-    { label: "Layout shift", value: "0.00", pct: "100%" },
-  ];
+  useEffect(() => {
+    if (!isInView || shouldReduceMotion || userClicked) return;
+    const sequence: Array<"owner" | "staff" | "guest"> = ["owner", "staff", "guest"];
+    const interval = window.setInterval(() => {
+      setRole((prev) => sequence[(sequence.indexOf(prev) + 1) % sequence.length]);
+    }, 4500);
+    return () => window.clearInterval(interval);
+  }, [isInView, shouldReduceMotion, userClicked]);
 
-  return (
-    <div className="space-y-4">
-      {/* Header */}
-      <div className="flex items-center justify-between pb-3 border-b border-black/[0.08] dark:border-white/[0.08]">
-        <div className="flex items-center gap-2">
-          <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" />
-          <span className="text-xs font-mono text-text-secondary">
-            Google Lighthouse audit · vineetvardhan.dev
-          </span>
-        </div>
-        <span className="text-xs font-mono text-emerald-600 dark:text-emerald-400 font-medium">
-          All checks passed
-        </span>
-      </div>
-
-      {/* 4 Circular Gauges with Animated Count-up & Radial Sweep */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-        {scores.map((s, idx) => (
-          <div
-            key={s.label}
-            className="p-3 rounded-xl bg-[#F7F7F5] dark:bg-white/[0.03] border border-black/[0.07] dark:border-white/[0.07] flex flex-col items-center justify-center text-center"
-          >
-            <div className="relative w-12 h-12 flex items-center justify-center mb-1.5">
-              <svg className="w-full h-full -rotate-90" viewBox="0 0 36 36">
-                <circle
-                  cx="18"
-                  cy="18"
-                  r="15"
-                  className="stroke-black/[0.08] dark:stroke-white/[0.08]"
-                  strokeWidth="2.5"
-                  fill="none"
-                />
-                <motion.circle
-                  cx="18"
-                  cy="18"
-                  r="15"
-                  className="stroke-emerald-500"
-                  strokeWidth="2.5"
-                  strokeDasharray={94.25}
-                  initial={{
-                    strokeDashoffset: shouldReduceMotion
-                      ? 94.25 - (94.25 * s.score) / 100
-                      : 94.25,
-                  }}
-                  animate={{
-                    strokeDashoffset: 94.25 - (94.25 * s.score) / 100,
-                  }}
-                  transition={{
-                    duration: shouldReduceMotion ? 0 : 0.65,
-                    delay: shouldReduceMotion ? 0 : 0.05 + idx * 0.05,
-                    ease: APPLE_EASE,
-                  }}
-                  strokeLinecap="round"
-                  fill="none"
-                />
-              </svg>
-              <span className="absolute font-mono text-xs font-medium text-text-primary tabular-nums">
-                {s.score}
-              </span>
-            </div>
-            <span className="text-xs text-text-secondary font-medium">
-              {s.label}
-            </span>
-          </div>
-        ))}
-      </div>
-
-      {/* Request Waterfall & Core Web Vitals */}
-      <div className="rounded-xl p-4 bg-[#F7F7F5] dark:bg-[#0A0A0B] border border-black/[0.07] dark:border-white/[0.08] space-y-2.5">
-        <div className="flex items-center justify-between text-xs font-mono text-text-muted">
-          <span>Edge render waterfall</span>
-          <span className="text-emerald-600 dark:text-emerald-400">Sub-second LCP</span>
-        </div>
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-1">
-          {vitals.map((v, idx) => (
-            <div key={v.label} className="space-y-1.5">
-              <div className="text-xs font-mono text-text-muted">
-                {v.label}
-              </div>
-              <div className="h-1.5 w-full rounded-full bg-black/[0.07] dark:bg-white/[0.08] overflow-hidden">
-                <motion.div
-                  initial={{ scaleX: shouldReduceMotion ? 1 : 0 }}
-                  animate={{ scaleX: 1 }}
-                  transition={{
-                    duration: shouldReduceMotion ? 0 : 0.5,
-                    delay: shouldReduceMotion ? 0 : 0.08 + idx * 0.05,
-                    ease: APPLE_EASE,
-                  }}
-                  style={{ width: v.pct, transformOrigin: "left" }}
-                  className="h-full rounded-full bg-emerald-500"
-                />
-              </div>
-              <div className="text-xs font-mono font-medium text-text-primary tabular-nums">
-                {v.value}
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-    </div>
-  );
-}
-
-/* ═════════════════════════════════════════════════════
-   ARTIFACT 4: Custom SaaS Architecture Matrix
-   ═════════════════════════════════════════════════════ */
-function SaaSArchitectureArtifact({
-  shouldReduceMotion,
-}: {
-  shouldReduceMotion: boolean;
-}) {
-  const [activeRole, setActiveRole] = useState<"owner" | "staff" | "guest">(
-    "owner"
-  );
-
-  const roles = {
+  const roleMeta = {
     owner: {
-      title: "Property owner & GM",
-      permissions: [
-        "Full RevPAR & occupancy analytics",
-        "Staff management & permission audit",
-        "Automated GST tax report generation",
-        "Direct bank payout gateway configuration",
+      summary: "Owners view live revenue, staff activity, payouts, and guest bookings in real time.",
+      nodes: [
+        { name: "RevPAR & Bank Payouts", tech: "Stripe / Razorpay", allowed: true },
+        { name: "Room Matrix & Check-ins", tech: "PostgreSQL RLS", allowed: true },
+        { name: "Staff & Audit Permissions", tech: "Role Policies", allowed: true },
+        { name: "Guest WhatsApp Webhook", tech: "Cloud API", allowed: true },
       ],
-      badge: "Full admin policy",
     },
     staff: {
-      title: "Front-desk & reservations",
-      permissions: [
-        "Instant check-in / check-out processing",
-        "Room status matrix inspection",
-        "POS billing for dining & laundry",
-        "Guest folio payment collection",
+      summary: "Front-desk staff manage room inventory and guest folios while owner financials stay isolated.",
+      nodes: [
+        { name: "RevPAR & Bank Payouts", tech: "RLS Restricted", allowed: false },
+        { name: "Room Matrix & Check-ins", tech: "PostgreSQL RLS", allowed: true },
+        { name: "POS & Desk Invoicing", tech: "Role Policies", allowed: true },
+        { name: "Guest WhatsApp Webhook", tech: "Cloud API", allowed: true },
       ],
-      badge: "Desk scope policy",
     },
     guest: {
-      title: "Guest portal experience",
-      permissions: [
-        "Direct reservation confirmation",
-        "Instant WhatsApp concierge link",
-        "Digital room itinerary & invoice receipt",
-        "Zero OTA account registration required",
+      summary: "Guests access itineraries, room photos, and digital receipts without touching internal operations.",
+      nodes: [
+        { name: "RevPAR & Bank Payouts", tech: "RLS Restricted", allowed: false },
+        { name: "Room Matrix & Check-ins", tech: "RLS Restricted", allowed: false },
+        { name: "Digital Itinerary & Bill", tech: "Scoped Token", allowed: true },
+        { name: "Guest WhatsApp Concierge", tech: "Cloud API", allowed: true },
       ],
-      badge: "Public session token",
     },
   };
 
-  const current = roles[activeRole];
+  const current = roleMeta[role];
+  const roleList = ["owner", "staff", "guest"] as const;
 
   return (
-    <div className="space-y-4">
-      {/* Header */}
-      <div className="flex items-center justify-between pb-3 border-b border-black/[0.08] dark:border-white/[0.08]">
-        <div className="flex items-center gap-2">
-          <span className="w-2 h-2 rounded-full bg-accent shrink-0" />
-          <span className="text-xs font-mono text-text-secondary">
-            Role-based access control (RBAC)
-          </span>
+    <div className="lg:col-span-12 rounded-2xl bg-white dark:bg-[#0E0E10] border border-black/[0.08] dark:border-white/[0.09] p-6 sm:p-8 shadow-[0_8px_28px_rgba(0,0,0,0.03)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        {/* Left: Role Keycard Switcher */}
+        <div className="lg:col-span-5 space-y-5">
+          <div>
+            <div className="flex items-center gap-2.5 mb-2.5">
+              <span className="font-mono text-xs font-medium text-accent tabular-nums">
+                04
+              </span>
+              <span className="text-xs font-mono text-text-muted">
+                Interactive web apps &amp; SaaS
+              </span>
+            </div>
+            <h3 className="text-xl font-medium text-text-primary tracking-[-0.025em] leading-snug">
+              Switch access tokens to see row-level data isolation
+            </h3>
+            <p className="mt-2 text-sm text-text-secondary leading-relaxed min-h-[44px]">
+              {current.summary}
+            </p>
+          </div>
+
+          <div className="space-y-3">
+            <div className="grid grid-cols-3 p-1 rounded-xl bg-[#F2F2EF] dark:bg-white/[0.04] border border-black/[0.07] dark:border-white/[0.08] relative">
+              <motion.span
+                aria-hidden="true"
+                initial={false}
+                animate={{ x: `${roleList.indexOf(role) * 100}%` }}
+                transition={shouldReduceMotion ? { duration: 0 } : APPLE_SPRING}
+                className="pointer-events-none absolute top-1 bottom-1 left-1 w-[calc((100%-8px)/3)] rounded-lg bg-white dark:bg-[#1C1C20] border border-black/[0.08] dark:border-white/[0.12] shadow-[0_1px_3px_rgba(0,0,0,0.06)]"
+              />
+              {roleList.map((r) => {
+                const active = role === r;
+                return (
+                  <button
+                    key={r}
+                    type="button"
+                    onClick={() => {
+                      setUserClicked(true);
+                      setRole(r);
+                    }}
+                    className={`relative py-2 px-2 rounded-lg text-xs font-mono capitalize cursor-pointer z-10 outline-none focus-visible:ring-2 focus-visible:ring-accent/40 transition-colors duration-150 ${
+                      active
+                        ? "text-text-primary font-medium"
+                        : "text-text-secondary hover:text-text-primary"
+                    }`}
+                  >
+                    {r}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="flex items-center justify-between pt-1">
+              <span className="text-xs font-mono text-text-muted">
+                Type-safe Next.js · PostgreSQL
+              </span>
+              <a
+                href="#contact"
+                className="inline-flex items-center gap-1.5 text-xs font-medium text-accent hover:text-accent-hover transition-colors outline-none focus-visible:ring-2 focus-visible:ring-accent/40 rounded-sm"
+              >
+                <span>Plan web application</span>
+                <ArrowRight size={13} strokeWidth={1.75} />
+              </a>
+            </div>
+          </div>
         </div>
-        <span className="text-xs font-mono text-text-muted">PostgreSQL RLS</span>
-      </div>
 
-      {/* Apple Segmented Role Switcher */}
-      <div className="grid grid-cols-3 p-1 rounded-lg bg-[#F2F2EF] dark:bg-white/[0.04] border border-black/[0.07] dark:border-white/[0.08] relative">
-        <motion.span
-          aria-hidden="true"
-          initial={false}
-          animate={{ x: `${(["owner", "staff", "guest"] as const).indexOf(activeRole) * 100}%` }}
-          transition={shouldReduceMotion ? { duration: 0 } : APPLE_SPRING}
-          className="pointer-events-none absolute top-1 bottom-1 left-1 w-[calc((100%-8px)/3)] rounded-md bg-white dark:bg-[#1E1E22] border border-black/[0.08] dark:border-white/[0.12] shadow-[0_1px_2px_rgba(0,0,0,0.06)]"
-        />
-        {(["owner", "staff", "guest"] as const).map((r) => {
-          const active = activeRole === r;
-          return (
-            <button
-              key={r}
-              type="button"
-              onClick={() => setActiveRole(r)}
-              className={`relative py-1.5 px-2 rounded-md text-xs font-mono capitalize cursor-pointer z-10 outline-none focus-visible:ring-2 focus-visible:ring-accent/40 transition-colors duration-150 ${
-                active
-                  ? "text-text-primary font-medium"
-                  : "text-text-secondary hover:text-text-primary"
-              }`}
-            >
-              {r}
-            </button>
-          );
-        })}
-      </div>
-
-      {/* Policy Enforcement List */}
-      <div className="rounded-xl p-4 bg-[#F7F7F5] dark:bg-[#0A0A0B] border border-black/[0.07] dark:border-white/[0.08] overflow-hidden min-h-[144px]">
-        <motion.div
-          key={activeRole}
-          initial={shouldReduceMotion ? false : { opacity: 0, y: 5 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.22, ease: APPLE_EASE }}
-          className="space-y-3"
-        >
-          <div className="flex items-center justify-between text-xs pb-2 border-b border-black/[0.06] dark:border-white/[0.06]">
-            <span className="font-medium text-text-primary">{current.title}</span>
-            <span className="text-xs font-mono text-accent flex items-center gap-1.5">
-              <ShieldCheck size={14} strokeWidth={1.5} />
-              {current.badge}
+        {/* Right: Animated Permission Node Grid */}
+        <div className="lg:col-span-7 rounded-xl bg-[#F7F7F5] dark:bg-[#080809] border border-black/[0.07] dark:border-white/[0.08] p-4 sm:p-5 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono pb-2.5 border-b border-black/[0.06] dark:border-white/[0.06]">
+            <span className="text-text-secondary capitalize">
+              Active token: <span className="text-accent font-medium">{role}</span>
+            </span>
+            <span className="text-text-muted tabular-nums">
+              {current.nodes.filter((n) => n.allowed).length} / 4 tables granted
             </span>
           </div>
 
-          <div className="space-y-2">
-            {current.permissions.map((perm, idx) => (
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            {current.nodes.map((node) => (
               <motion.div
-                key={perm}
-                initial={{
-                  opacity: shouldReduceMotion ? 1 : 0,
-                  x: shouldReduceMotion ? 0 : -4,
+                key={node.name}
+                animate={{
+                  opacity: node.allowed ? 1 : 0.48,
+                  scale: node.allowed ? 1 : 0.985,
+                  borderColor: node.allowed
+                    ? "rgba(16, 185, 129, 0.35)"
+                    : "rgba(120, 120, 130, 0.2)",
                 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{
-                  duration: 0.18,
-                  delay: shouldReduceMotion ? 0 : idx * 0.035,
-                  ease: APPLE_EASE,
-                }}
-                className="flex items-center gap-2.5 text-xs text-text-secondary"
+                transition={shouldReduceMotion ? { duration: 0 } : APPLE_SPRING}
+                className="p-3.5 rounded-xl bg-white dark:bg-[#121215] border flex items-center justify-between gap-3"
               >
-                <Check size={14} strokeWidth={1.75} className="text-accent shrink-0" />
-                <span>{perm}</span>
+                <div className="min-w-0">
+                  <div className="text-xs font-medium text-text-primary truncate">
+                    {node.name}
+                  </div>
+                  <div className="text-xs font-mono text-text-muted mt-0.5 truncate">
+                    {node.tech}
+                  </div>
+                </div>
+
+                <div
+                  className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 transition-colors duration-200 ${
+                    node.allowed
+                      ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
+                      : "bg-black/[0.05] dark:bg-white/[0.06] text-text-muted"
+                  }`}
+                >
+                  {node.allowed ? (
+                    <Unlock size={13} strokeWidth={1.7} />
+                  ) : (
+                    <Lock size={13} strokeWidth={1.7} />
+                  )}
+                </div>
               </motion.div>
             ))}
           </div>
-        </motion.div>
+        </div>
       </div>
     </div>
   );
@@ -810,48 +906,15 @@ function SaaSArchitectureArtifact({
    MAIN SERVICES COMPONENT
    ═════════════════════════════════════════════════════ */
 export function Services() {
-  const [activeId, setActiveId] = useState<string>("hospitality");
-  const prevIndexRef = useRef<number>(0);
+  const sectionRef = useRef<HTMLElement>(null);
+  const isInView = useInView(sectionRef, { amount: 0.15 });
   const shouldReduceMotion = useReducedMotion();
-
-  const activeIndex = useMemo(
-    () => Math.max(0, SERVICES_DATA.findIndex((s) => s.id === activeId)),
-    [activeId]
-  );
-
-  const direction = activeIndex >= prevIndexRef.current ? 1 : -1;
-
-  const handleSelectService = (id: string) => {
-    prevIndexRef.current = activeIndex;
-    setActiveId(id);
-  };
-
-  const activeService = SERVICES_DATA[activeIndex] || SERVICES_DATA[0];
-
-  const railContainerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: {
-        staggerChildren: shouldReduceMotion ? 0 : 0.05,
-        delayChildren: shouldReduceMotion ? 0 : 0.04,
-      },
-    },
-  };
-
-  const railItemVariants = {
-    hidden: { opacity: 0, y: shouldReduceMotion ? 0 : 10 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: { duration: 0.4, ease: APPLE_EASE },
-    },
-  };
 
   return (
     <section
+      ref={sectionRef}
       id="services"
-      className="section-padding bg-[#F3F3F0]/45 dark:bg-[#080808]/45 border-t border-black/[0.06] dark:border-white/[0.06] relative"
+      className="section-padding bg-[#F3F3F0]/40 dark:bg-[#080808]/40 border-t border-black/[0.06] dark:border-white/[0.06] relative"
     >
       <div className="container-custom">
         {/* Section Header */}
@@ -870,236 +933,28 @@ export function Services() {
             Specialized engineering for ambitious businesses
           </h2>
           <p className="mt-4 text-base sm:text-lg text-text-secondary leading-relaxed max-w-xl font-normal">
-            From direct booking systems to custom business platforms, every deliverable is built with clean architecture and zero template bloat.
+            See every system in motion: how direct booking routes revenue, how a custom PMS syncs operations, and why sub-second code outranks generic builders.
           </p>
         </motion.div>
 
-        {/* 12-Column Architectural System Console */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
-          {/* Left Column (5 Cols): Tactile Apple Segmented Rail */}
-          <LayoutGroup id="services-discipline-rail">
-            <motion.div
-              variants={railContainerVariants}
-              initial="hidden"
-              whileInView="visible"
-              viewport={{ once: true, amount: 0.2 }}
-              className="lg:col-span-5 space-y-2.5"
-            >
-              {SERVICES_DATA.map((service) => {
-                const isActive = service.id === activeId;
-
-                return (
-                  <motion.button
-                    key={service.id}
-                    type="button"
-                    variants={railItemVariants}
-                    whileTap={shouldReduceMotion ? {} : { scale: 0.985 }}
-                    onClick={() => handleSelectService(service.id)}
-                    className="w-full text-left p-4 sm:p-5 rounded-xl relative group cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-accent/40 transition-colors duration-150"
-                  >
-                    {/* Inactive subtle resting frame */}
-                    <div
-                      className={`absolute inset-0 rounded-xl border transition-colors duration-150 pointer-events-none ${
-                        isActive
-                          ? "border-transparent"
-                          : "bg-white/60 dark:bg-white/[0.02] border-black/[0.07] dark:border-white/[0.07] group-hover:bg-white dark:group-hover:bg-white/[0.04] group-hover:border-black/[0.14] dark:group-hover:border-white/[0.14]"
-                      }`}
-                    />
-
-                    {/* Active Apple Fluid Shared Surface */}
-                    {isActive && (
-                      <motion.div
-                        layoutId="activeServiceCardSurface"
-                        transition={shouldReduceMotion ? { duration: 0 } : APPLE_SPRING}
-                        className="absolute inset-0 rounded-xl bg-white dark:bg-[#121215] border border-black/[0.12] dark:border-white/[0.15] shadow-[0_8px_24px_rgba(0,0,0,0.05)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] pointer-events-none"
-                      />
-                    )}
-
-                    {/* Active Quiet Hairline Rail Indicator */}
-                    {isActive && (
-                      <motion.div
-                        layoutId="activeServiceIndicator"
-                        transition={shouldReduceMotion ? { duration: 0 } : APPLE_SPRING}
-                        className="absolute left-0 top-3.5 bottom-3.5 w-[3px] bg-accent rounded-r pointer-events-none"
-                      />
-                    )}
-
-                    <div className="relative z-10">
-                      <div className="flex items-center justify-between gap-3">
-                        <div className="flex items-center gap-2.5">
-                          <span
-                            className={`font-mono text-xs font-medium tabular-nums transition-colors duration-150 ${
-                              isActive
-                                ? "text-accent"
-                                : "text-text-muted group-hover:text-accent"
-                            }`}
-                          >
-                            {service.number}
-                          </span>
-                          <h3 className="text-base sm:text-[17px] font-medium text-text-primary tracking-[-0.015em] leading-snug">
-                            {service.shortTitle}
-                          </h3>
-                        </div>
-
-                        {service.badge && (
-                          <span
-                            className={`text-xs font-mono px-2 py-0.5 rounded-md transition-colors duration-150 shrink-0 ${
-                              isActive
-                                ? "text-accent bg-[#B9823F]/10 dark:bg-[#C99552]/15"
-                                : "text-text-muted bg-black/[0.04] dark:bg-white/[0.05]"
-                            }`}
-                          >
-                            {service.badge}
-                          </span>
-                        )}
-                      </div>
-
-                      <p className="mt-2 text-xs sm:text-sm text-text-secondary leading-relaxed line-clamp-2">
-                        {service.tagline}
-                      </p>
-                    </div>
-                  </motion.button>
-                );
-              })}
-            </motion.div>
-          </LayoutGroup>
-
-          {/* Right Column (7 Cols): Direction-Aware Spatial Inspector Console */}
-          <div className="lg:col-span-7">
-            <AnimatePresence mode="wait" custom={direction} initial={false}>
-              <motion.div
-                key={activeService.id}
-                custom={direction}
-                initial={
-                  shouldReduceMotion
-                    ? { opacity: 0 }
-                    : {
-                        opacity: 0,
-                        y: direction * 14,
-                        scale: 0.99,
-                      }
-                }
-                animate={{
-                  opacity: 1,
-                  y: 0,
-                  scale: 1,
-                  transition: {
-                    duration: 0.34,
-                    ease: APPLE_EASE,
-                  },
-                }}
-                exit={
-                  shouldReduceMotion
-                    ? { opacity: 0 }
-                    : {
-                        opacity: 0,
-                        y: direction * -10,
-                        scale: 0.995,
-                        transition: {
-                          duration: 0.18,
-                          ease: APPLE_EASE,
-                        },
-                      }
-                }
-                className="rounded-2xl bg-white dark:bg-[#111113] border border-black/[0.08] dark:border-white/[0.09] p-6 sm:p-8 shadow-[0_8px_24px_rgba(0,0,0,0.04)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] flex flex-col justify-between min-h-[572px]"
-              >
-                <div>
-                  {/* Top Bar: Service Title + Icon */}
-                  <div className="flex items-start justify-between gap-4 pb-5 border-b border-black/[0.07] dark:border-white/[0.07]">
-                    <div>
-                      <div className="flex items-center gap-2.5 mb-2">
-                        <span className="font-mono text-xs font-medium text-accent tabular-nums">
-                          Module {activeService.number}
-                        </span>
-                        {activeService.badge && (
-                          <span className="text-xs font-mono text-text-muted">
-                            · {activeService.badge}
-                          </span>
-                        )}
-                      </div>
-                      <h3 className="text-xl sm:text-2xl font-medium text-text-primary tracking-[-0.025em] leading-snug">
-                        {activeService.title}
-                      </h3>
-                      <p className="mt-2 text-sm text-text-secondary leading-relaxed">
-                        {activeService.description}
-                      </p>
-                    </div>
-
-                    <div className="w-10 h-10 rounded-lg bg-[#F7F7F5] dark:bg-white/[0.04] border border-black/[0.07] dark:border-white/[0.08] text-text-secondary flex items-center justify-center shrink-0">
-                      <activeService.icon size={18} strokeWidth={1.5} />
-                    </div>
-                  </div>
-
-                  {/* Dedicated Interactive Product Console */}
-                  <div className="mt-6">
-                    {activeService.id === "hospitality" && (
-                      <DirectBookingArtifact
-                        shouldReduceMotion={shouldReduceMotion}
-                      />
-                    )}
-                    {activeService.id === "pms" && (
-                      <PMSMatrixArtifact
-                        shouldReduceMotion={shouldReduceMotion}
-                      />
-                    )}
-                    {activeService.id === "performance" && (
-                      <PerformanceArtifact
-                        shouldReduceMotion={shouldReduceMotion}
-                      />
-                    )}
-                    {activeService.id === "saas" && (
-                      <SaaSArchitectureArtifact
-                        shouldReduceMotion={shouldReduceMotion}
-                      />
-                    )}
-                  </div>
-
-                  {/* Deliverables */}
-                  <div className="mt-6 pt-5 border-t border-black/[0.06] dark:border-white/[0.06]">
-                    <div className="text-xs font-mono text-text-muted mb-3">
-                      Key deliverables
-                    </div>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs text-text-secondary">
-                      {activeService.deliverables.map((del) => (
-                        <div key={del} className="flex items-center gap-2">
-                          <Check
-                            size={14}
-                            strokeWidth={1.75}
-                            className="text-accent shrink-0"
-                          />
-                          <span>{del}</span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-
-                {/* Bottom Action Footer */}
-                <div className="mt-8 pt-5 border-t border-black/[0.07] dark:border-white/[0.07] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                  <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-mono">
-                    {activeService.metrics.map((m) => (
-                      <div key={m.label}>
-                        <span className="text-text-muted block text-xs whitespace-nowrap">
-                          {m.label}
-                        </span>
-                        <span className="text-text-primary font-medium tabular-nums whitespace-nowrap">
-                          {m.value}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-
-                  <a
-                    href="#contact"
-                    className="inline-flex items-center justify-center gap-2 h-9 px-4 rounded-lg bg-accent hover:bg-accent-hover text-bg font-medium text-xs transition-colors duration-150 shrink-0 outline-none focus-visible:ring-2 focus-visible:ring-accent/50"
-                  >
-                    <span>{activeService.ctaText}</span>
-                    <ArrowRight size={14} strokeWidth={1.75} />
-                  </a>
-                </div>
-              </motion.div>
-            </AnimatePresence>
-          </div>
+        {/* 12-Column Asymmetric Kinetic Apple Bento */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6">
+          <DirectBookingModule
+            isInView={isInView}
+            shouldReduceMotion={shouldReduceMotion}
+          />
+          <PMSDominoModule
+            isInView={isInView}
+            shouldReduceMotion={shouldReduceMotion}
+          />
+          <SpeedSeoModule
+            isInView={isInView}
+            shouldReduceMotion={shouldReduceMotion}
+          />
+          <RBACHubModule
+            isInView={isInView}
+            shouldReduceMotion={shouldReduceMotion}
+          />
         </div>
       </div>
     </section>
