@@ -2,9 +2,13 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Snowflake, Volume2, VolumeX, RotateCw } from "lucide-react";
+import { Snowflake, Volume2, VolumeX, RotateCw, Music } from "lucide-react";
 import { useReducedMotion } from "@/lib/reduced-motion";
-import { ChristmasAudioEngine } from "@/lib/christmas-audio";
+import {
+  ChristmasAudioEngine,
+  HOLIDAY_TRACKS,
+  type HolidayTrackId,
+} from "@/lib/christmas-audio";
 import { SantaSleighFlight } from "@/components/SantaSleighFlight";
 
 const APPLE_EASE = [0.22, 1, 0.36, 1] as const;
@@ -48,10 +52,14 @@ export function ChristmasEffect() {
   const [muted, setMuted] = useState<boolean>(false);
   const [audioActive, setAudioActive] = useState<boolean>(false);
   const [volume, setVolume] = useState<number>(DEFAULT_AUDIO_VOLUME);
+  const [trackId, setTrackId] = useState<HolidayTrackId>("winter-synth");
 
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const audioRef = useRef<ChristmasAudioEngine | null>(null);
   const shouldReduceMotion = useReducedMotion();
+
+  const currentTrackMeta =
+    HOLIDAY_TRACKS.find((t) => t.id === trackId) || HOLIDAY_TRACKS[0];
 
   // Lazily instantiate audio controller once (creates AudioContext only on user gesture)
   const getAudioEngine = () => {
@@ -82,6 +90,11 @@ export function ChristmasEffect() {
           setVolume(parsed);
         }
       }
+
+      const savedTrack = localStorage.getItem("christmas-audio-track");
+      if (savedTrack && HOLIDAY_TRACKS.some((t) => t.id === savedTrack)) {
+        setTrackId(savedTrack as HolidayTrackId);
+      }
     } catch {
       // Ignore storage failures
     }
@@ -109,7 +122,7 @@ export function ChristmasEffect() {
       // Start synthesized Christmas audio strictly inside user click gesture
       if (!muted && volume > 0) {
         const engine = getAudioEngine();
-        engine.start(volume).then((started) => {
+        engine.start(volume, trackId).then((started) => {
           setAudioActive(started);
         });
       }
@@ -155,7 +168,41 @@ export function ChristmasEffect() {
     }
 
     const engine = getAudioEngine();
-    engine.start(nextVolume).then((started) => {
+    engine.start(nextVolume, trackId).then((started) => {
+      setAudioActive(started);
+    });
+  };
+
+  const handleCycleTrack = () => {
+    if (!enabled) return;
+    const idx = HOLIDAY_TRACKS.findIndex((t) => t.id === trackId);
+    const nextTrack = HOLIDAY_TRACKS[(idx + 1) % HOLIDAY_TRACKS.length];
+    setTrackId(nextTrack.id);
+
+    try {
+      localStorage.setItem("christmas-audio-track", nextTrack.id);
+    } catch {
+      // Ignore storage failures
+    }
+
+    const nextVolume = volume > 0 ? volume : DEFAULT_AUDIO_VOLUME;
+    if (volume === 0) {
+      setVolume(nextVolume);
+      try {
+        localStorage.setItem("christmas-audio-volume", String(nextVolume));
+      } catch {
+        // Ignore storage failures
+      }
+    }
+    setMuted(false);
+    try {
+      localStorage.setItem("christmas-audio-muted", "0");
+    } catch {
+      // Ignore storage failures
+    }
+
+    const engine = getAudioEngine();
+    engine.setTrack(nextTrack.id, true, nextVolume).then((started) => {
       setAudioActive(started);
     });
   };
@@ -412,81 +459,104 @@ export function ChristmasEffect() {
                 shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 6, scale: 0.96 }
               }
               transition={{ duration: 0.22, ease: APPLE_EASE }}
-              className="flex items-center gap-2 px-2.5 py-1.5 rounded-full border text-xs font-sans bg-white/90 dark:bg-[#141418]/90 border-black/[0.1] dark:border-white/[0.14] text-text-primary backdrop-blur-xl shadow-[0_8px_24px_rgba(0,0,0,0.08)] dark:shadow-[0_12px_30px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.12)]"
+              className="flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-2 px-2.5 py-2 sm:py-1.5 rounded-2xl sm:rounded-full max-w-[calc(100vw-2rem)] border text-xs font-sans bg-white/90 dark:bg-[#141418]/90 border-black/[0.1] dark:border-white/[0.14] text-text-primary backdrop-blur-xl shadow-[0_8px_24px_rgba(0,0,0,0.08)] dark:shadow-[0_12px_30px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.12)]"
             >
-              {/* Replay sleigh button OR static reduced-motion badge */}
-              {shouldReduceMotion ? (
-                <span
-                  className="inline-flex items-center gap-1.5 px-1.5 py-0.5 text-[11px] font-medium text-text-secondary whitespace-nowrap"
-                  title="Continuous motion disabled due to reduced-motion preference"
-                >
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#D94B4B]" />
-                  <span>Festive static</span>
-                </span>
-              ) : (
+              {/* Row 1 (mobile) / Left group (desktop): Replay sleigh + Song switcher */}
+              <div className="flex items-center justify-between sm:justify-start gap-1.5 sm:gap-2">
+                {/* Replay sleigh button OR static reduced-motion badge */}
+                {shouldReduceMotion ? (
+                  <span
+                    className="inline-flex items-center gap-1.5 px-1.5 py-0.5 text-[11px] font-medium text-text-secondary whitespace-nowrap"
+                    title="Continuous motion disabled due to reduced-motion preference"
+                  >
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#D94B4B]" />
+                    <span>Festive static</span>
+                  </span>
+                ) : (
+                  <motion.button
+                    type="button"
+                    onClick={handleReplaySleigh}
+                    whileTap={{ scale: 0.94 }}
+                    aria-label="Replay Santa sleigh animation"
+                    title={isFlying ? "Restart sleigh fly-by" : "Replay sleigh fly-by"}
+                    className="inline-flex items-center gap-1.5 px-2 py-1 rounded-full text-[11.5px] font-medium text-text-secondary hover:text-text-primary hover:bg-black/[0.05] dark:hover:bg-white/[0.08] cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#B9823F]/50 transition-colors whitespace-nowrap"
+                  >
+                    <RotateCw
+                      size={12}
+                      strokeWidth={1.75}
+                      className={isFlying ? "text-accent" : "text-text-muted"}
+                    />
+                    <span>Replay sleigh</span>
+                  </motion.button>
+                )}
+
+                <span className="w-px h-4 bg-black/[0.08] dark:bg-white/[0.12]" aria-hidden="true" />
+
+                {/* Copyright-Free Song Switcher */}
                 <motion.button
                   type="button"
-                  onClick={handleReplaySleigh}
-                  whileTap={{ scale: 0.94 }}
-                  aria-label="Replay Santa sleigh animation"
-                  title={isFlying ? "Restart sleigh fly-by" : "Replay sleigh fly-by"}
+                  onClick={handleCycleTrack}
+                  whileTap={shouldReduceMotion ? {} : { scale: 0.94 }}
+                  aria-label={`Switch holiday song (current: ${currentTrackMeta.label})`}
+                  title={`${currentTrackMeta.label} — ${currentTrackMeta.description} (click for next)`}
                   className="inline-flex items-center gap-1.5 px-2 py-1 rounded-full text-[11.5px] font-medium text-text-secondary hover:text-text-primary hover:bg-black/[0.05] dark:hover:bg-white/[0.08] cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#B9823F]/50 transition-colors whitespace-nowrap"
                 >
-                  <RotateCw
+                  <Music
                     size={12}
                     strokeWidth={1.75}
-                    className={isFlying ? "text-accent" : "text-text-muted"}
+                    className={isAudioPlaying ? "text-accent" : "text-text-muted"}
                   />
-                  <span>Replay sleigh</span>
+                  <span>{currentTrackMeta.label}</span>
                 </motion.button>
-              )}
+              </div>
 
-              <span className="w-px h-4 bg-black/[0.08] dark:bg-white/[0.12]" aria-hidden="true" />
+              <span className="hidden sm:block w-px h-4 bg-black/[0.08] dark:bg-white/[0.12]" aria-hidden="true" />
 
-              {/* Audio Mute / Unmute Toggle */}
-              <motion.button
-                type="button"
-                onClick={handleToggleAudio}
-                whileTap={shouldReduceMotion ? {} : { scale: 0.92 }}
-                aria-pressed={isAudioPlaying}
-                aria-label={
-                  isAudioPlaying
-                    ? "Mute Christmas music"
-                    : "Unmute and play Christmas music"
-                }
-                title={
-                  isAudioPlaying
-                    ? "Mute holiday chimes"
-                    : "Play synthesized Jingle Bells"
-                }
-                className={`w-6 h-6 rounded-full flex items-center justify-center cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#B9823F]/50 transition-colors ${
-                  isAudioPlaying
-                    ? "bg-[#B9823F]/15 dark:bg-[#C99552]/20 text-accent"
-                    : "text-text-muted hover:text-text-primary hover:bg-black/[0.05] dark:hover:bg-white/[0.08]"
-                }`}
-              >
-                {isAudioPlaying ? (
-                  <Volume2 size={13} strokeWidth={1.75} />
-                ) : (
-                  <VolumeX size={13} strokeWidth={1.75} />
-                )}
-              </motion.button>
+              {/* Row 2 (mobile) / Right group (desktop): Mute Toggle + Soft Volume Slider */}
+              <div className="flex items-center gap-2 pt-1.5 sm:pt-0 border-t border-black/[0.07] dark:border-white/[0.09] sm:border-t-0">
+                <motion.button
+                  type="button"
+                  onClick={handleToggleAudio}
+                  whileTap={shouldReduceMotion ? {} : { scale: 0.92 }}
+                  aria-pressed={isAudioPlaying}
+                  aria-label={
+                    isAudioPlaying
+                      ? "Mute Christmas music"
+                      : "Unmute and play Christmas music"
+                  }
+                  title={
+                    isAudioPlaying
+                      ? `Mute ${currentTrackMeta.label}`
+                      : `Play ${currentTrackMeta.label}`
+                  }
+                  className={`w-6 h-6 shrink-0 rounded-full flex items-center justify-center cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#B9823F]/50 transition-colors ${
+                    isAudioPlaying
+                      ? "bg-[#B9823F]/15 dark:bg-[#C99552]/20 text-accent"
+                      : "text-text-muted hover:text-text-primary hover:bg-black/[0.05] dark:hover:bg-white/[0.08]"
+                  }`}
+                >
+                  {isAudioPlaying ? (
+                    <Volume2 size={13} strokeWidth={1.75} />
+                  ) : (
+                    <VolumeX size={13} strokeWidth={1.75} />
+                  )}
+                </motion.button>
 
-              {/* Soft Volume Control */}
-              <div className="flex items-center gap-1.5 pr-1">
-                <input
-                  type="range"
-                  min={0}
-                  max={1}
-                  step={0.05}
-                  value={volume}
-                  onChange={handleVolumeChange}
-                  aria-label="Christmas music volume"
-                  className="w-14 sm:w-16 h-1 rounded-full appearance-none cursor-pointer bg-black/[0.12] dark:bg-white/[0.18] accent-[#B9823F] dark:accent-[#C99552] outline-none focus-visible:ring-2 focus-visible:ring-[#B9823F]/50"
-                />
-                <span className="text-[11px] font-medium text-text-muted tabular-nums w-7 text-right select-none">
-                  {Math.round(volume * 100)}%
-                </span>
+                <div className="flex flex-1 sm:flex-initial items-center gap-1.5 pr-1">
+                  <input
+                    type="range"
+                    min={0}
+                    max={1}
+                    step={0.05}
+                    value={volume}
+                    onChange={handleVolumeChange}
+                    aria-label="Christmas music volume"
+                    className="flex-1 sm:flex-initial sm:w-16 h-1 rounded-full appearance-none cursor-pointer bg-black/[0.12] dark:bg-white/[0.18] accent-[#B9823F] dark:accent-[#C99552] outline-none focus-visible:ring-2 focus-visible:ring-[#B9823F]/50"
+                  />
+                  <span className="text-[11px] font-medium text-text-muted tabular-nums w-7 text-right select-none shrink-0">
+                    {Math.round(volume * 100)}%
+                  </span>
+                </div>
               </div>
             </motion.div>
           )}

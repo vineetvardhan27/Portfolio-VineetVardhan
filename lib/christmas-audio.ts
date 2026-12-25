@@ -1,27 +1,82 @@
 /**
- * Web Audio API Holiday Chime & Sleigh-Bell Synthesizer
+ * Web Audio API Copyright-Free Holiday Music Synthesizer
  *
  * - Zero external MP3/audio asset dependencies (works fully offline).
- * - Synthesizes a gentle celesta / music-box "Jingle Bells" chorus with warm
- *   harmonic accompaniment and subtle filtered sleigh-bell rhythm.
+ * - Includes 4 copyright-free / public-domain tracks:
+ *   1. "jingle-bells"  — Jingle Bells (Public Domain, 1857)
+ *   2. "winter-synth"  — Original 80s-inspired retro synth-pop holiday loop
+ *   3. "we-wish-you"   — We Wish You a Merry Christmas (Public Domain, traditional)
+ *   4. "silent-night"  — Silent Night (Public Domain, 1818)
  * - Strictly starts only when invoked inside a user gesture handler.
  * - Tracks every scheduled node and timer for click-free fade-out & full cleanup.
  */
+
+export type HolidayTrackId =
+  | "jingle-bells"
+  | "winter-synth"
+  | "we-wish-you"
+  | "silent-night";
+
+export interface HolidayTrackMeta {
+  id: HolidayTrackId;
+  label: string;
+  description: string;
+}
+
+export const HOLIDAY_TRACKS: readonly HolidayTrackMeta[] = [
+  {
+    id: "jingle-bells",
+    label: "Jingle Bells",
+    description: "Celesta & sleigh-bell chorus (public domain)",
+  },
+  {
+    id: "winter-synth",
+    label: "Winter Synth",
+    description: "Original cozy 80s-style holiday synth loop",
+  },
+  {
+    id: "we-wish-you",
+    label: "We Wish You",
+    description: "Traditional carol waltz (public domain)",
+  },
+  {
+    id: "silent-night",
+    label: "Silent Night",
+    description: "Serene music-box lullaby (public domain)",
+  },
+] as const;
 
 interface NoteEvent {
   /** Semitone/note name (e.g. "E5") or null for rest */
   note: string | null;
   /** Duration in beats */
   beats: number;
-  /** Optional chord root + fifth bass accompaniment */
-  bass?: [string, string];
+  /** Optional chord tones for pad/bass accompaniment */
+  chord?: string[];
+  /** Optional chord sustain duration in beats */
+  chordBeats?: number;
   /** Trigger sleigh bell shimmer on this beat */
   bell?: "strong" | "soft";
+  /** Optional soft synth-pop kick drum pulse */
+  kick?: boolean;
+  /** Optional synth bass note */
+  bassNote?: string;
+}
+
+interface TrackDefinition {
+  bpm: number;
+  voice: "celesta" | "synth";
+  filterFreq: number;
+  sequence: NoteEvent[];
 }
 
 const NOTE_FREQS: Record<string, number> = {
+  G2: 98.0,
+  A2: 110.0,
+  B2: 123.47,
   C3: 130.81,
   D3: 146.83,
+  E3: 164.81,
   F3: 174.61,
   G3: 196.0,
   A3: 220.0,
@@ -31,104 +86,342 @@ const NOTE_FREQS: Record<string, number> = {
   E4: 329.63,
   F4: 349.23,
   G4: 392.0,
+  A4: 440.0,
+  B4: 493.88,
   C5: 523.25,
   D5: 587.33,
   E5: 659.25,
   F5: 698.46,
   G5: 783.99,
+  A5: 880.0,
+  B5: 987.77,
+  C6: 1046.5,
 };
 
-// Gentle "Jingle Bells" chorus arrangement in C major
+// 1. Jingle Bells (Public Domain, 1857) — C major
 const JINGLE_BELLS_SEQUENCE: NoteEvent[] = [
-  // Measure 1: Jin-gle bells
-  { note: "E5", beats: 1, bass: ["C3", "G3"], bell: "strong" },
+  { note: "E5", beats: 1, chord: ["C3", "G3"], bell: "strong" },
   { note: "E5", beats: 1, bell: "soft" },
   { note: "E5", beats: 2, bell: "strong" },
 
-  // Measure 2: jin-gle bells
-  { note: "E5", beats: 1, bass: ["C3", "G3"], bell: "strong" },
+  { note: "E5", beats: 1, chord: ["C3", "G3"], bell: "strong" },
   { note: "E5", beats: 1, bell: "soft" },
   { note: "E5", beats: 2, bell: "strong" },
 
-  // Measure 3: jin-gle all the way
-  { note: "E5", beats: 1, bass: ["C3", "G3"], bell: "strong" },
+  { note: "E5", beats: 1, chord: ["C3", "G3"], bell: "strong" },
   { note: "G5", beats: 1, bell: "soft" },
   { note: "C5", beats: 1.5, bell: "strong" },
   { note: "D5", beats: 0.5 },
 
-  // Measure 4: way
-  { note: "E5", beats: 3, bass: ["C3", "G3"], bell: "strong" },
+  { note: "E5", beats: 3, chord: ["C3", "G3"], bell: "strong" },
   { note: null, beats: 1, bell: "soft" },
 
-  // Measure 5: Oh what fun it
-  { note: "F5", beats: 1, bass: ["F3", "C4"], bell: "strong" },
+  { note: "F5", beats: 1, chord: ["F3", "C4"], bell: "strong" },
   { note: "F5", beats: 1, bell: "soft" },
   { note: "F5", beats: 1.5, bell: "strong" },
   { note: "F5", beats: 0.5 },
 
-  // Measure 6: is to ride in
-  { note: "F5", beats: 1, bass: ["C3", "G3"], bell: "strong" },
+  { note: "F5", beats: 1, chord: ["C3", "G3"], bell: "strong" },
   { note: "E5", beats: 1, bell: "soft" },
   { note: "E5", beats: 1, bell: "strong" },
   { note: "E5", beats: 0.5 },
   { note: "E5", beats: 0.5 },
 
-  // Measure 7: a one-horse o-pen
-  { note: "E5", beats: 1, bass: ["D3", "A3"], bell: "strong" },
+  { note: "E5", beats: 1, chord: ["D3", "A3"], bell: "strong" },
   { note: "D5", beats: 1, bell: "soft" },
   { note: "D5", beats: 1, bell: "strong" },
   { note: "E5", beats: 1 },
 
-  // Measure 8: sleigh!
-  { note: "D5", beats: 2, bass: ["G3", "D4"], bell: "strong" },
+  { note: "D5", beats: 2, chord: ["G3", "D4"], bell: "strong" },
   { note: "G5", beats: 2, bell: "soft" },
 
-  // Measure 9: Jin-gle bells
-  { note: "E5", beats: 1, bass: ["C3", "G3"], bell: "strong" },
+  { note: "E5", beats: 1, chord: ["C3", "G3"], bell: "strong" },
   { note: "E5", beats: 1, bell: "soft" },
   { note: "E5", beats: 2, bell: "strong" },
 
-  // Measure 10: jin-gle bells
-  { note: "E5", beats: 1, bass: ["C3", "G3"], bell: "strong" },
+  { note: "E5", beats: 1, chord: ["C3", "G3"], bell: "strong" },
   { note: "E5", beats: 1, bell: "soft" },
   { note: "E5", beats: 2, bell: "strong" },
 
-  // Measure 11: jin-gle all the way
-  { note: "E5", beats: 1, bass: ["C3", "G3"], bell: "strong" },
+  { note: "E5", beats: 1, chord: ["C3", "G3"], bell: "strong" },
   { note: "G5", beats: 1, bell: "soft" },
   { note: "C5", beats: 1.5, bell: "strong" },
   { note: "D5", beats: 0.5 },
 
-  // Measure 12: way
-  { note: "E5", beats: 3, bass: ["C3", "G3"], bell: "strong" },
+  { note: "E5", beats: 3, chord: ["C3", "G3"], bell: "strong" },
   { note: null, beats: 1, bell: "soft" },
 
-  // Measure 13: Oh what fun it
-  { note: "F5", beats: 1, bass: ["F3", "C4"], bell: "strong" },
+  { note: "F5", beats: 1, chord: ["F3", "C4"], bell: "strong" },
   { note: "F5", beats: 1, bell: "soft" },
   { note: "F5", beats: 1.5, bell: "strong" },
   { note: "F5", beats: 0.5 },
 
-  // Measure 14: is to ride in
-  { note: "F5", beats: 1, bass: ["C3", "G3"], bell: "strong" },
+  { note: "F5", beats: 1, chord: ["C3", "G3"], bell: "strong" },
   { note: "E5", beats: 1, bell: "soft" },
   { note: "E5", beats: 1, bell: "strong" },
   { note: "E5", beats: 0.5 },
   { note: "E5", beats: 0.5 },
 
-  // Measure 15: a one-horse o-pen
-  { note: "G5", beats: 1, bass: ["G3", "D4"], bell: "strong" },
+  { note: "G5", beats: 1, chord: ["G3", "D4"], bell: "strong" },
   { note: "G5", beats: 1, bell: "soft" },
   { note: "F5", beats: 1, bell: "strong" },
   { note: "D5", beats: 1 },
 
-  // Measure 16: sleigh! + gentle breathing rest before loop
-  { note: "C5", beats: 3.5, bass: ["C3", "G3"], bell: "strong" },
+  { note: "C5", beats: 3.5, chord: ["C3", "G3"], bell: "strong" },
   { note: null, beats: 2.5 },
 ];
 
-const BPM = 132;
-const BEAT_DURATION = 60 / BPM;
+// 2. Original 80s-Inspired Retro Holiday Synth Loop (100% original melody)
+// Warm I - vi - ii - V progression with dreamy analog pad, pulsing bass, and bell lead
+const WINTER_SYNTH_SEQUENCE: NoteEvent[] = [
+  // Bars 1-2: Cmaj7
+  { note: "E5", beats: 1, chord: ["C4", "E4", "G4", "B4"], kick: true, bassNote: "C3", bell: "strong" },
+  { note: "G5", beats: 0.5, bassNote: "C3" },
+  { note: "E5", beats: 0.5, bell: "soft" },
+  { note: "C5", beats: 1, kick: true, bassNote: "C3", bell: "strong" },
+  { note: "D5", beats: 1, bassNote: "C3", bell: "soft" },
+
+  { note: "E5", beats: 1.5, kick: true, bassNote: "C3", bell: "strong" },
+  { note: null, beats: 0.5, bassNote: "C3" },
+  { note: "G5", beats: 1, kick: true, bassNote: "C3", bell: "soft" },
+  { note: "A5", beats: 1, bassNote: "C3", bell: "strong" },
+
+  // Bars 3-4: Am7
+  { note: "A5", beats: 1, chord: ["A3", "C4", "E4", "G4"], kick: true, bassNote: "A2", bell: "strong" },
+  { note: "G5", beats: 0.5, bassNote: "A2" },
+  { note: "E5", beats: 0.5, bell: "soft" },
+  { note: "C5", beats: 1, kick: true, bassNote: "A2", bell: "strong" },
+  { note: "E5", beats: 1, bassNote: "A2", bell: "soft" },
+
+  { note: "D5", beats: 1.5, kick: true, bassNote: "A2", bell: "strong" },
+  { note: "C5", beats: 0.5, bassNote: "A2" },
+  { note: "A4", beats: 2, kick: true, bassNote: "A2", bell: "soft" },
+
+  // Bars 5-6: Dm7
+  { note: "F5", beats: 1, chord: ["D4", "F4", "A4", "C5"], kick: true, bassNote: "D3", bell: "strong" },
+  { note: "E5", beats: 0.5, bassNote: "D3" },
+  { note: "D5", beats: 0.5, bell: "soft" },
+  { note: "A4", beats: 1, kick: true, bassNote: "D3", bell: "strong" },
+  { note: "D5", beats: 1, bassNote: "D3", bell: "soft" },
+
+  { note: "F5", beats: 1.5, kick: true, bassNote: "D3", bell: "strong" },
+  { note: "A5", beats: 0.5, bassNote: "D3" },
+  { note: "G5", beats: 2, kick: true, bassNote: "D3", bell: "soft" },
+
+  // Bars 7-8: G6 -> turnaround
+  { note: "B4", beats: 1, chord: ["G3", "B3", "D4", "E4"], kick: true, bassNote: "G2", bell: "strong" },
+  { note: "D5", beats: 0.5, bassNote: "G2" },
+  { note: "G5", beats: 0.5, bell: "soft" },
+  { note: "F5", beats: 1, kick: true, bassNote: "G2", bell: "strong" },
+  { note: "E5", beats: 1, bassNote: "G2", bell: "soft" },
+
+  { note: "D5", beats: 2, kick: true, bassNote: "G2", bell: "strong" },
+  { note: "B4", beats: 1, kick: true, bassNote: "G2", bell: "soft" },
+  { note: "G4", beats: 1, bassNote: "G2" },
+
+  // Bars 9-10: Cmaj7 sparkle lift
+  { note: "G5", beats: 1, chord: ["C4", "E4", "G4", "B4"], kick: true, bassNote: "C3", bell: "strong" },
+  { note: "A5", beats: 0.5, bassNote: "C3" },
+  { note: "G5", beats: 0.5, bell: "soft" },
+  { note: "E5", beats: 1, kick: true, bassNote: "C3", bell: "strong" },
+  { note: "C6", beats: 1, bassNote: "C3", bell: "soft" },
+
+  { note: "B5", beats: 1.5, kick: true, bassNote: "C3", bell: "strong" },
+  { note: "G5", beats: 0.5, bassNote: "C3" },
+  { note: "E5", beats: 2, kick: true, bassNote: "C3", bell: "soft" },
+
+  // Bars 11-12: Am7 shimmer
+  { note: "E5", beats: 1, chord: ["A3", "C4", "E4", "G4"], kick: true, bassNote: "A2", bell: "strong" },
+  { note: "A5", beats: 0.5, bassNote: "A2" },
+  { note: "G5", beats: 0.5, bell: "soft" },
+  { note: "E5", beats: 1, kick: true, bassNote: "A2", bell: "strong" },
+  { note: "D5", beats: 1, bassNote: "A2", bell: "soft" },
+
+  { note: "C5", beats: 2, kick: true, bassNote: "A2", bell: "strong" },
+  { note: "D5", beats: 1, kick: true, bassNote: "A2", bell: "soft" },
+  { note: "E5", beats: 1, bassNote: "A2" },
+
+  // Bars 13-14: Dm7 resolve
+  { note: "F5", beats: 1, chord: ["D4", "F4", "A4", "C5"], chordBeats: 3.9, kick: true, bassNote: "D3", bell: "strong" },
+  { note: "E5", beats: 1, bassNote: "D3", bell: "soft" },
+  { note: "D5", beats: 1, kick: true, bassNote: "D3", bell: "strong" },
+  { note: "C5", beats: 1, bassNote: "D3", bell: "soft" },
+
+  // Bars 15-16: G -> C breathing cadence
+  { note: "D5", beats: 1.5, chord: ["G3", "B3", "D4"], chordBeats: 3.9, kick: true, bassNote: "G2", bell: "strong" },
+  { note: "F5", beats: 0.5, bassNote: "G2" },
+  { note: "E5", beats: 1, kick: true, bassNote: "G2", bell: "soft" },
+  { note: "D5", beats: 1, bassNote: "G2" },
+
+  { note: "C5", beats: 3, chord: ["C4", "E4", "G4"], chordBeats: 3.8, kick: true, bassNote: "C3", bell: "strong" },
+  { note: null, beats: 1 },
+];
+
+// 3. We Wish You a Merry Christmas (Public Domain, Traditional) — C major, 3/4
+const WE_WISH_YOU_SEQUENCE: NoteEvent[] = [
+  { note: "G4", beats: 1, bell: "soft" },
+
+  { note: "C5", beats: 1, chord: ["C3", "G3"], bell: "strong" },
+  { note: "C5", beats: 0.5 },
+  { note: "D5", beats: 0.5 },
+  { note: "C5", beats: 0.5, bell: "soft" },
+  { note: "B4", beats: 0.5 },
+
+  { note: "A4", beats: 1, chord: ["A3", "E4"], bell: "strong" },
+  { note: "A4", beats: 1, bell: "soft" },
+  { note: "A4", beats: 1 },
+
+  { note: "D5", beats: 1, chord: ["D3", "A3"], bell: "strong" },
+  { note: "D5", beats: 0.5 },
+  { note: "E5", beats: 0.5 },
+  { note: "D5", beats: 0.5, bell: "soft" },
+  { note: "C5", beats: 0.5 },
+
+  { note: "B4", beats: 1, chord: ["G3", "D4"], bell: "strong" },
+  { note: "G4", beats: 1, bell: "soft" },
+  { note: "G4", beats: 1 },
+
+  { note: "E5", beats: 1, chord: ["E3", "B3"], bell: "strong" },
+  { note: "E5", beats: 0.5 },
+  { note: "F5", beats: 0.5 },
+  { note: "E5", beats: 0.5, bell: "soft" },
+  { note: "D5", beats: 0.5 },
+
+  { note: "C5", beats: 1, chord: ["F3", "C4"], bell: "strong" },
+  { note: "A4", beats: 1, bell: "soft" },
+  { note: "G4", beats: 0.5 },
+  { note: "G4", beats: 0.5 },
+
+  { note: "A4", beats: 1, chord: ["D3", "A3"], bell: "strong" },
+  { note: "D5", beats: 1, chord: ["G3", "D4"], bell: "soft" },
+  { note: "B4", beats: 1 },
+
+  { note: "C5", beats: 2, chord: ["C3", "G3"], bell: "strong" },
+  { note: "G4", beats: 1, bell: "soft" },
+
+  // Good tidings we bring...
+  { note: "C5", beats: 1, chord: ["C3", "G3"], bell: "strong" },
+  { note: "C5", beats: 1, bell: "soft" },
+  { note: "C5", beats: 1 },
+
+  { note: "B4", beats: 2, chord: ["G3", "D4"], bell: "strong" },
+  { note: "B4", beats: 1, bell: "soft" },
+
+  { note: "C5", beats: 1, chord: ["A3", "E4"], bell: "strong" },
+  { note: "B4", beats: 1, bell: "soft" },
+  { note: "A4", beats: 1 },
+
+  { note: "G4", beats: 2, chord: ["G3", "D4"], bell: "strong" },
+  { note: "D5", beats: 1, bell: "soft" },
+
+  { note: "E5", beats: 1, chord: ["C3", "G3"], bell: "strong" },
+  { note: "D5", beats: 0.5 },
+  { note: "D5", beats: 0.5 },
+  { note: "C5", beats: 1, bell: "soft" },
+
+  { note: "G5", beats: 1, chord: ["F3", "C4"], bell: "strong" },
+  { note: "G4", beats: 1, bell: "soft" },
+  { note: "G4", beats: 0.5 },
+  { note: "G4", beats: 0.5 },
+
+  { note: "A4", beats: 1, chord: ["D3", "A3"], bell: "strong" },
+  { note: "D5", beats: 1, chord: ["G3", "D4"], bell: "soft" },
+  { note: "B4", beats: 1 },
+
+  { note: "C5", beats: 2.5, chord: ["C3", "G3"], bell: "strong" },
+  { note: null, beats: 1.5 },
+];
+
+// 4. Silent Night (Public Domain, 1818) — C major, calm 3/4 music box
+const SILENT_NIGHT_SEQUENCE: NoteEvent[] = [
+  { note: "G4", beats: 1.5, chord: ["C3", "G3"] },
+  { note: "A4", beats: 0.5 },
+  { note: "G4", beats: 1 },
+  { note: "E4", beats: 3 },
+
+  { note: "G4", beats: 1.5, chord: ["C3", "G3"] },
+  { note: "A4", beats: 0.5 },
+  { note: "G4", beats: 1 },
+  { note: "E4", beats: 3 },
+
+  { note: "D5", beats: 2, chord: ["G3", "D4"] },
+  { note: "D5", beats: 1 },
+  { note: "B4", beats: 3 },
+
+  { note: "C5", beats: 2, chord: ["C3", "G3"] },
+  { note: "C5", beats: 1 },
+  { note: "G4", beats: 3 },
+
+  { note: "A4", beats: 2, chord: ["F3", "C4"] },
+  { note: "A4", beats: 1 },
+  { note: "C5", beats: 1.5 },
+  { note: "B4", beats: 0.5 },
+  { note: "A4", beats: 1 },
+
+  { note: "G4", beats: 1.5, chord: ["C3", "G3"] },
+  { note: "A4", beats: 0.5 },
+  { note: "G4", beats: 1 },
+  { note: "E4", beats: 3 },
+
+  { note: "A4", beats: 2, chord: ["F3", "C4"] },
+  { note: "A4", beats: 1 },
+  { note: "C5", beats: 1.5 },
+  { note: "B4", beats: 0.5 },
+  { note: "A4", beats: 1 },
+
+  { note: "G4", beats: 1.5, chord: ["C3", "G3"] },
+  { note: "A4", beats: 0.5 },
+  { note: "G4", beats: 1 },
+  { note: "E4", beats: 3 },
+
+  { note: "D5", beats: 2, chord: ["G3", "D4"] },
+  { note: "D5", beats: 1 },
+  { note: "F5", beats: 1.5 },
+  { note: "D5", beats: 0.5 },
+  { note: "B4", beats: 1 },
+
+  { note: "C5", beats: 3, chord: ["C3", "G3"] },
+  { note: "E5", beats: 3 },
+
+  { note: "C5", beats: 1.5, chord: ["C3", "G3"] },
+  { note: "G4", beats: 0.5 },
+  { note: "E4", beats: 1 },
+
+  { note: "G4", beats: 1.5, chord: ["G3", "D4"] },
+  { note: "F4", beats: 0.5 },
+  { note: "D4", beats: 1 },
+
+  { note: "C4", beats: 4, chord: ["C3", "G3"] },
+  { note: null, beats: 2 },
+];
+
+const TRACK_DEFINITIONS: Record<HolidayTrackId, TrackDefinition> = {
+  "jingle-bells": {
+    bpm: 132,
+    voice: "celesta",
+    filterFreq: 3400,
+    sequence: JINGLE_BELLS_SEQUENCE,
+  },
+  "winter-synth": {
+    bpm: 112,
+    voice: "synth",
+    filterFreq: 2100,
+    sequence: WINTER_SYNTH_SEQUENCE,
+  },
+  "we-wish-you": {
+    bpm: 134,
+    voice: "celesta",
+    filterFreq: 3200,
+    sequence: WE_WISH_YOU_SEQUENCE,
+  },
+  "silent-night": {
+    bpm: 88,
+    voice: "celesta",
+    filterFreq: 2400,
+    sequence: SILENT_NIGHT_SEQUENCE,
+  },
+};
+
 const LOOKAHEAD_SECONDS = 0.25;
 const SCHEDULER_INTERVAL_MS = 80;
 
@@ -146,6 +439,7 @@ export class ChristmasAudioEngine {
   private nextNoteTime = 0;
   private running = false;
   private volume = 0.2;
+  private currentTrackId: HolidayTrackId = "winter-synth";
 
   private ensureContext(): AudioContext | null {
     if (typeof window === "undefined") return null;
@@ -163,12 +457,10 @@ export class ChristmasAudioEngine {
       const feedback = ctx.createGain();
       const wet = ctx.createGain();
 
-      // Warm celesta shaping
       filter.type = "lowpass";
-      filter.frequency.value = 3400;
+      filter.frequency.value = TRACK_DEFINITIONS[this.currentTrackId].filterFreq;
       filter.Q.value = 0.7;
 
-      // Subtle music-box room shimmer
       delay.delayTime.value = 0.26;
       feedback.gain.value = 0.22;
       wet.gain.value = 0.16;
@@ -177,7 +469,7 @@ export class ChristmasAudioEngine {
 
       // Dry path
       filter.connect(master);
-      // Wet echo path
+      // Wet echo shimmer
       filter.connect(delay);
       delay.connect(feedback);
       feedback.connect(delay);
@@ -232,13 +524,11 @@ export class ChristmasAudioEngine {
     noteGain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration + 0.25);
     noteGain.connect(dest);
 
-    // Pure fundamental sine
     const oscMain = ctx.createOscillator();
     oscMain.type = "sine";
     oscMain.frequency.setValueAtTime(freq, startTime);
     oscMain.connect(noteGain);
 
-    // Gentle music-box 2nd harmonic (triangle)
     const oscHarm = ctx.createOscillator();
     const harmGain = ctx.createGain();
     oscHarm.type = "triangle";
@@ -247,7 +537,6 @@ export class ChristmasAudioEngine {
     oscHarm.connect(harmGain);
     harmGain.connect(noteGain);
 
-    // Delicate glockenspiel shimmer partial (3rd harmonic)
     const oscSpark = ctx.createOscillator();
     const sparkGain = ctx.createGain();
     oscSpark.type = "sine";
@@ -269,28 +558,124 @@ export class ChristmasAudioEngine {
     oscSpark.stop(stopAt);
   }
 
-  private scheduleBassHarmony(notes: [string, string], startTime: number, duration: number) {
+  private scheduleSynthLeadNote(freq: number, startTime: number, duration: number) {
     const ctx = this.ctx;
     const dest = this.lowpassFilter;
     if (!ctx || !dest) return;
 
-    const chordGain = ctx.createGain();
-    chordGain.gain.setValueAtTime(0.0001, startTime);
-    chordGain.gain.linearRampToValueAtTime(0.11, startTime + 0.04);
-    chordGain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration * 2.2);
-    chordGain.connect(dest);
+    const noteGain = ctx.createGain();
+    noteGain.gain.setValueAtTime(0.0001, startTime);
+    noteGain.gain.linearRampToValueAtTime(0.22, startTime + 0.014);
+    noteGain.gain.exponentialRampToValueAtTime(0.055, startTime + Math.min(0.38, duration * 0.72));
+    noteGain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration + 0.2);
+    noteGain.connect(dest);
+
+    // Vintage 80s dual detuned synth-bell voices
+    const oscA = ctx.createOscillator();
+    oscA.type = "triangle";
+    oscA.frequency.setValueAtTime(freq, startTime);
+    oscA.detune.setValueAtTime(-5, startTime);
+    oscA.connect(noteGain);
+
+    const oscB = ctx.createOscillator();
+    const bGain = ctx.createGain();
+    oscB.type = "sine";
+    oscB.frequency.setValueAtTime(freq, startTime);
+    oscB.detune.setValueAtTime(5, startTime);
+    bGain.gain.value = 0.85;
+    oscB.connect(bGain);
+    bGain.connect(noteGain);
+
+    const oscBell = ctx.createOscillator();
+    const bellGain = ctx.createGain();
+    oscBell.type = "sine";
+    oscBell.frequency.setValueAtTime(freq * 2, startTime);
+    bellGain.gain.value = 0.14;
+    oscBell.connect(bellGain);
+    bellGain.connect(noteGain);
+
+    this.trackNode(oscA);
+    this.trackNode(oscB);
+    this.trackNode(oscBell);
+
+    const stopAt = startTime + duration + 0.24;
+    oscA.start(startTime);
+    oscB.start(startTime);
+    oscBell.start(startTime);
+    oscA.stop(stopAt);
+    oscB.stop(stopAt);
+    oscBell.stop(stopAt);
+  }
+
+  private scheduleWarmPad(notes: string[], startTime: number, duration: number, isSynth: boolean) {
+    const ctx = this.ctx;
+    const dest = this.lowpassFilter;
+    if (!ctx || !dest) return;
+
+    const padGain = ctx.createGain();
+    const peak = isSynth ? 0.055 : 0.11;
+    padGain.gain.setValueAtTime(0.0001, startTime);
+    padGain.gain.linearRampToValueAtTime(peak, startTime + (isSynth ? 0.18 : 0.04));
+    padGain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
+    padGain.connect(dest);
 
     notes.forEach((n) => {
       const freq = NOTE_FREQS[n];
       if (!freq) return;
       const osc = ctx.createOscillator();
-      osc.type = "sine";
+      osc.type = isSynth ? "sawtooth" : "sine";
       osc.frequency.setValueAtTime(freq, startTime);
-      osc.connect(chordGain);
+      if (isSynth) {
+        osc.detune.setValueAtTime((Math.random() - 0.5) * 8, startTime);
+      }
+      osc.connect(padGain);
       this.trackNode(osc);
       osc.start(startTime);
-      osc.stop(startTime + duration * 2.25);
+      osc.stop(startTime + duration + 0.06);
     });
+  }
+
+  private scheduleSynthBass(note: string, startTime: number, duration: number) {
+    const ctx = this.ctx;
+    const dest = this.lowpassFilter;
+    const freq = NOTE_FREQS[note];
+    if (!ctx || !dest || !freq) return;
+
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, startTime);
+    g.gain.linearRampToValueAtTime(0.18, startTime + 0.015);
+    g.gain.exponentialRampToValueAtTime(0.0001, startTime + Math.min(0.42, duration * 0.9));
+    g.connect(dest);
+
+    const osc = ctx.createOscillator();
+    osc.type = "triangle";
+    osc.frequency.setValueAtTime(freq, startTime);
+    osc.connect(g);
+    this.trackNode(osc);
+    osc.start(startTime);
+    osc.stop(startTime + duration);
+  }
+
+  private scheduleSoftKick(startTime: number) {
+    const ctx = this.ctx;
+    const dest = this.masterGain;
+    if (!ctx || !dest) return;
+
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(125, startTime);
+    osc.frequency.exponentialRampToValueAtTime(46, startTime + 0.11);
+
+    g.gain.setValueAtTime(0.0001, startTime);
+    g.gain.linearRampToValueAtTime(0.18, startTime + 0.005);
+    g.gain.exponentialRampToValueAtTime(0.0001, startTime + 0.16);
+
+    osc.connect(g);
+    g.connect(dest);
+    this.trackNode(osc);
+    osc.start(startTime);
+    osc.stop(startTime + 0.18);
   }
 
   private scheduleSleighBell(startTime: number, strength: "strong" | "soft") {
@@ -299,9 +684,8 @@ export class ChristmasAudioEngine {
     const buffer = this.bellNoiseBuffer;
     if (!ctx || !dest || !buffer) return;
 
-    const level = strength === "strong" ? 0.14 : 0.075;
+    const level = strength === "strong" ? 0.13 : 0.07;
 
-    // Crisp filtered noise shaker
     const noise = ctx.createBufferSource();
     noise.buffer = buffer;
 
@@ -323,7 +707,6 @@ export class ChristmasAudioEngine {
     noise.start(startTime);
     noise.stop(startTime + 0.11);
 
-    // Subtle metallic jingle chime partial
     const chime = ctx.createOscillator();
     const cGain = ctx.createGain();
     chime.type = "sine";
@@ -341,22 +724,40 @@ export class ChristmasAudioEngine {
   private runScheduler = () => {
     if (!this.running || !this.ctx || this.ctx.state !== "running") return;
 
+    const track = TRACK_DEFINITIONS[this.currentTrackId];
+    const beatDur = 60 / track.bpm;
+
     while (this.nextNoteTime < this.ctx.currentTime + LOOKAHEAD_SECONDS) {
-      const event = JINGLE_BELLS_SEQUENCE[this.stepIndex];
-      const dur = event.beats * BEAT_DURATION;
+      const event = track.sequence[this.stepIndex];
+      const dur = event.beats * beatDur;
 
       if (event.note && NOTE_FREQS[event.note]) {
-        this.scheduleCelestaNote(NOTE_FREQS[event.note], this.nextNoteTime, dur);
+        if (track.voice === "synth") {
+          this.scheduleSynthLeadNote(NOTE_FREQS[event.note], this.nextNoteTime, dur);
+        } else {
+          this.scheduleCelestaNote(NOTE_FREQS[event.note], this.nextNoteTime, dur);
+        }
       }
-      if (event.bass) {
-        this.scheduleBassHarmony(event.bass, this.nextNoteTime, dur);
+      if (event.chord) {
+        const chordDur = event.chordBeats
+          ? beatDur * event.chordBeats
+          : track.voice === "synth"
+          ? beatDur * 7.8
+          : dur * 2.2;
+        this.scheduleWarmPad(event.chord, this.nextNoteTime, chordDur, track.voice === "synth");
+      }
+      if (event.bassNote) {
+        this.scheduleSynthBass(event.bassNote, this.nextNoteTime, dur);
+      }
+      if (event.kick) {
+        this.scheduleSoftKick(this.nextNoteTime);
       }
       if (event.bell) {
         this.scheduleSleighBell(this.nextNoteTime, event.bell);
       }
 
       this.nextNoteTime += dur;
-      this.stepIndex = (this.stepIndex + 1) % JINGLE_BELLS_SEQUENCE.length;
+      this.stepIndex = (this.stepIndex + 1) % track.sequence.length;
     }
 
     this.schedulerTimer = window.setTimeout(this.runScheduler, SCHEDULER_INTERVAL_MS);
@@ -365,13 +766,16 @@ export class ChristmasAudioEngine {
   /**
    * Must be called directly inside a user gesture handler (click/tap).
    */
-  public async start(initialVolume?: number): Promise<boolean> {
+  public async start(initialVolume?: number, trackId?: HolidayTrackId): Promise<boolean> {
     if (typeof initialVolume === "number") {
       this.volume = Math.max(0, Math.min(1, initialVolume));
     }
+    if (trackId) {
+      this.currentTrackId = trackId;
+    }
 
     const ctx = this.ensureContext();
-    if (!ctx || !this.masterGain) return false;
+    if (!ctx || !this.masterGain || !this.lowpassFilter) return false;
 
     try {
       if (ctx.state === "suspended") {
@@ -380,6 +784,11 @@ export class ChristmasAudioEngine {
     } catch {
       return false;
     }
+
+    this.lowpassFilter.frequency.setValueAtTime(
+      TRACK_DEFINITIONS[this.currentTrackId].filterFreq,
+      ctx.currentTime
+    );
 
     if (this.running) {
       this.setVolume(this.volume);
@@ -390,7 +799,6 @@ export class ChristmasAudioEngine {
     this.stepIndex = 0;
     this.nextNoteTime = ctx.currentTime + 0.06;
 
-    // Gentle fade-in (no clicks/pops)
     this.masterGain.gain.cancelScheduledValues(ctx.currentTime);
     this.masterGain.gain.setValueAtTime(0.0001, ctx.currentTime);
     this.masterGain.gain.linearRampToValueAtTime(this.volume * 0.65, ctx.currentTime + 0.25);
@@ -399,13 +807,51 @@ export class ChristmasAudioEngine {
     return true;
   }
 
+  /**
+   * Smoothly switches track; if already playing, cleanly restarts scheduler on the new song.
+   */
+  public async setTrack(
+    trackId: HolidayTrackId,
+    shouldStartIfStopped = false,
+    nextVolume?: number
+  ): Promise<boolean> {
+    this.currentTrackId = trackId;
+    if (typeof nextVolume === "number") {
+      this.volume = Math.max(0, Math.min(1, nextVolume));
+    }
+
+    if (this.running) {
+      this.stopNodesOnly();
+      const ctx = this.ctx;
+      if (ctx && this.lowpassFilter && this.masterGain) {
+        this.lowpassFilter.frequency.setValueAtTime(
+          TRACK_DEFINITIONS[trackId].filterFreq,
+          ctx.currentTime
+        );
+        this.stepIndex = 0;
+        this.nextNoteTime = ctx.currentTime + 0.06;
+        this.masterGain.gain.cancelScheduledValues(ctx.currentTime);
+        this.masterGain.gain.setValueAtTime(0.0001, ctx.currentTime);
+        this.masterGain.gain.linearRampToValueAtTime(this.volume * 0.65, ctx.currentTime + 0.18);
+        this.runScheduler();
+        return true;
+      }
+    }
+
+    if (shouldStartIfStopped) {
+      return this.start(this.volume, trackId);
+    }
+
+    return false;
+  }
+
   public setVolume(nextVolume: number) {
     this.volume = Math.max(0, Math.min(1, nextVolume));
     if (!this.ctx || !this.masterGain || !this.running) return;
     try {
       this.masterGain.gain.setTargetAtTime(this.volume * 0.65, this.ctx.currentTime, 0.03);
     } catch {
-      // Ignore audio param timing errors during teardown
+      // Ignore teardown timing races
     }
   }
 
@@ -413,13 +859,25 @@ export class ChristmasAudioEngine {
     return this.running;
   }
 
-  public stop() {
-    this.running = false;
-
+  private stopNodesOnly() {
     if (this.schedulerTimer !== null) {
       window.clearTimeout(this.schedulerTimer);
       this.schedulerTimer = null;
     }
+
+    this.activeNodes.forEach((node) => {
+      try {
+        node.stop();
+        node.disconnect();
+      } catch {
+        // Node may have already ended
+      }
+    });
+    this.activeNodes.clear();
+  }
+
+  public stop() {
+    this.running = false;
 
     const ctx = this.ctx;
     const master = this.masterGain;
@@ -433,18 +891,8 @@ export class ChristmasAudioEngine {
       }
     }
 
-    // Stop all scheduled oscillators & noise buffers immediately
-    this.activeNodes.forEach((node) => {
-      try {
-        node.stop();
-        node.disconnect();
-      } catch {
-        // Node may have already ended
-      }
-    });
-    this.activeNodes.clear();
+    this.stopNodesOnly();
 
-    // Suspend/close cleanly to free OS audio threads
     if (ctx && ctx.state !== "closed") {
       ctx.suspend().catch(() => {});
     }
