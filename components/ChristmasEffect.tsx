@@ -2,10 +2,13 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Snowflake } from "lucide-react";
+import { Snowflake, Volume2, VolumeX, RotateCw } from "lucide-react";
 import { useReducedMotion } from "@/lib/reduced-motion";
+import { ChristmasAudioEngine } from "@/lib/christmas-audio";
+import { SantaSleighFlight } from "@/components/SantaSleighFlight";
 
 const APPLE_EASE = [0.22, 1, 0.36, 1] as const;
+const DEFAULT_AUDIO_VOLUME = 0.2;
 
 interface Flake {
   x: number;
@@ -40,32 +43,141 @@ const GARLAND_BULBS = [
 export function ChristmasEffect() {
   const [enabled, setEnabled] = useState<boolean>(true);
   const [mounted, setMounted] = useState<boolean>(false);
+  const [replaySignal, setReplaySignal] = useState<number>(0);
+  const [isFlying, setIsFlying] = useState<boolean>(false);
+  const [muted, setMuted] = useState<boolean>(false);
+  const [audioActive, setAudioActive] = useState<boolean>(false);
+  const [volume, setVolume] = useState<number>(DEFAULT_AUDIO_VOLUME);
+
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const audioRef = useRef<ChristmasAudioEngine | null>(null);
   const shouldReduceMotion = useReducedMotion();
 
-  // Read saved preference cleanly on client mount
+  // Lazily instantiate audio controller once (creates AudioContext only on user gesture)
+  const getAudioEngine = () => {
+    if (!audioRef.current) {
+      audioRef.current = new ChristmasAudioEngine();
+    }
+    return audioRef.current;
+  };
+
+  // Read saved preferences on client mount (never auto-start AudioContext on load!)
   useEffect(() => {
     setMounted(true);
     try {
-      const saved = localStorage.getItem("christmas-effect");
-      if (saved === "off") {
+      const savedMode = localStorage.getItem("christmas-effect");
+      if (savedMode === "off") {
         setEnabled(false);
+      }
+
+      const savedMuted = localStorage.getItem("christmas-audio-muted");
+      if (savedMuted === "1") {
+        setMuted(true);
+      }
+
+      const savedVolume = localStorage.getItem("christmas-audio-volume");
+      if (savedVolume !== null) {
+        const parsed = parseFloat(savedVolume);
+        if (!Number.isNaN(parsed) && parsed >= 0 && parsed <= 1) {
+          setVolume(parsed);
+        }
       }
     } catch {
       // Ignore storage failures
     }
+
+    return () => {
+      audioRef.current?.dispose();
+      audioRef.current = null;
+    };
   }, []);
 
   const toggleChristmas = () => {
-    setEnabled((prev) => {
-      const next = !prev;
+    const next = !enabled;
+    setEnabled(next);
+
+    try {
+      localStorage.setItem("christmas-effect", next ? "on" : "off");
+    } catch {
+      // Ignore storage failures
+    }
+
+    if (next) {
+      // Immediately launch Santa & sleigh on activation
+      setReplaySignal((prev) => prev + 1);
+
+      // Start synthesized Christmas audio strictly inside user click gesture
+      if (!muted && volume > 0) {
+        const engine = getAudioEngine();
+        engine.start(volume).then((started) => {
+          setAudioActive(started);
+        });
+      }
+    } else {
+      // Fully stop, fade out, and close AudioContext when toggled off
+      audioRef.current?.dispose();
+      audioRef.current = null;
+      setAudioActive(false);
+      setIsFlying(false);
+    }
+  };
+
+  const handleToggleAudio = () => {
+    if (!enabled) return;
+
+    if (audioActive && !muted) {
+      setMuted(true);
+      setAudioActive(false);
+      audioRef.current?.stop();
       try {
-        localStorage.setItem("christmas-effect", next ? "on" : "off");
+        localStorage.setItem("christmas-audio-muted", "1");
       } catch {
         // Ignore storage failures
       }
-      return next;
+      return;
+    }
+
+    const nextVolume = volume > 0 ? volume : DEFAULT_AUDIO_VOLUME;
+    if (volume === 0) {
+      setVolume(nextVolume);
+      try {
+        localStorage.setItem("christmas-audio-volume", String(nextVolume));
+      } catch {
+        // Ignore storage failures
+      }
+    }
+
+    setMuted(false);
+    try {
+      localStorage.setItem("christmas-audio-muted", "0");
+    } catch {
+      // Ignore storage failures
+    }
+
+    const engine = getAudioEngine();
+    engine.start(nextVolume).then((started) => {
+      setAudioActive(started);
     });
+  };
+
+  const handleVolumeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const next = parseFloat(e.target.value);
+    setVolume(next);
+
+    try {
+      localStorage.setItem("christmas-audio-volume", String(next));
+    } catch {
+      // Ignore storage failures
+    }
+
+    if (audioRef.current && audioActive) {
+      audioRef.current.setVolume(next);
+    }
+  };
+
+  const handleReplaySleigh = () => {
+    if (!enabled || shouldReduceMotion) return;
+    setReplaySignal((prev) => prev + 1);
   };
 
   // Multi-depth 60/120fps Canvas Snowfall
@@ -194,6 +306,8 @@ export function ChristmasEffect() {
 
   if (!mounted) return null;
 
+  const isAudioPlaying = audioActive && !muted && volume > 0;
+
   return (
     <>
       <AnimatePresence>
@@ -209,7 +323,7 @@ export function ChristmasEffect() {
           >
             {/* 1. Ambient Festive Top Horizon Warmth (Restrained Pine + Cranberry/Gold Tint) */}
             <div
-              className="fixed inset-x-0 top-0 h-64 -z-[5] opacity-100 dark:opacity-100"
+              className="fixed inset-x-0 top-0 h-64 -z-[5]"
               style={{
                 backgroundImage: [
                   "radial-gradient(ellipse 45% 80% at 15% 0%, rgba(46, 158, 104, 0.055), transparent 72%)",
@@ -226,7 +340,6 @@ export function ChristmasEffect() {
                 viewBox="0 0 1000 32"
                 preserveAspectRatio="none"
               >
-                {/* Thin scalloped wire */}
                 <path
                   d="M0,2 Q125,18 250,4 T500,4 T750,4 T1000,2"
                   fill="none"
@@ -235,10 +348,8 @@ export function ChristmasEffect() {
                 />
               </svg>
 
-              {/* Individual Soft Twinkling Micro Bulbs */}
               <div className="absolute inset-x-0 top-0 h-8">
                 {GARLAND_BULBS.map((bulb, i) => {
-                  // Subtle vertical droop following wire curve
                   const curveY = 4 + Math.abs(Math.sin((bulb.x / 100) * Math.PI * 2)) * 8;
                   return (
                     <motion.span
@@ -267,7 +378,7 @@ export function ChristmasEffect() {
               </div>
             </div>
 
-            {/* 3. Live Multi-Depth Snowfall Canvas (or gentle static frost when reduced-motion) */}
+            {/* 3. Live Multi-Depth Snowfall Canvas */}
             {!shouldReduceMotion && (
               <canvas
                 ref={canvasRef}
@@ -278,15 +389,125 @@ export function ChristmasEffect() {
         )}
       </AnimatePresence>
 
-      {/* 4. Apple Glass Corner Control Pill (Bottom-Right) */}
-      <div className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-40">
+      {/* 4. Santa-in-Sleigh + Reindeer Fly-By Overlay */}
+      <SantaSleighFlight
+        enabled={enabled}
+        shouldReduceMotion={shouldReduceMotion}
+        replaySignal={replaySignal}
+        onFlightStateChange={setIsFlying}
+      />
+
+      {/* 5. Apple Glass Corner Holiday Controls (Bottom-Right) */}
+      <div className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-40 flex flex-col items-end gap-2">
+        {/* Companion Controls: Replay Sleigh + Audio Mute/Volume */}
+        <AnimatePresence>
+          {enabled && (
+            <motion.div
+              key="holiday-subcontrols"
+              initial={
+                shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 8, scale: 0.96 }
+              }
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={
+                shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 6, scale: 0.96 }
+              }
+              transition={{ duration: 0.22, ease: APPLE_EASE }}
+              className="flex items-center gap-2 px-2.5 py-1.5 rounded-full border text-xs font-sans bg-white/90 dark:bg-[#141418]/90 border-black/[0.1] dark:border-white/[0.14] text-text-primary backdrop-blur-xl shadow-[0_8px_24px_rgba(0,0,0,0.08)] dark:shadow-[0_12px_30px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.12)]"
+            >
+              {/* Replay sleigh button OR static reduced-motion badge */}
+              {shouldReduceMotion ? (
+                <span
+                  className="inline-flex items-center gap-1.5 px-1.5 py-0.5 text-[11px] font-medium text-text-secondary whitespace-nowrap"
+                  title="Continuous motion disabled due to reduced-motion preference"
+                >
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#D94B4B]" />
+                  <span>Festive static</span>
+                </span>
+              ) : (
+                <motion.button
+                  type="button"
+                  onClick={handleReplaySleigh}
+                  whileTap={{ scale: 0.94 }}
+                  aria-label="Replay Santa sleigh animation"
+                  title={isFlying ? "Restart sleigh fly-by" : "Replay sleigh fly-by"}
+                  className="inline-flex items-center gap-1.5 px-2 py-1 rounded-full text-[11.5px] font-medium text-text-secondary hover:text-text-primary hover:bg-black/[0.05] dark:hover:bg-white/[0.08] cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#B9823F]/50 transition-colors whitespace-nowrap"
+                >
+                  <RotateCw
+                    size={12}
+                    strokeWidth={1.75}
+                    className={isFlying ? "text-accent" : "text-text-muted"}
+                  />
+                  <span>Replay sleigh</span>
+                </motion.button>
+              )}
+
+              <span className="w-px h-4 bg-black/[0.08] dark:bg-white/[0.12]" aria-hidden="true" />
+
+              {/* Audio Mute / Unmute Toggle */}
+              <motion.button
+                type="button"
+                onClick={handleToggleAudio}
+                whileTap={shouldReduceMotion ? {} : { scale: 0.92 }}
+                aria-pressed={isAudioPlaying}
+                aria-label={
+                  isAudioPlaying
+                    ? "Mute Christmas music"
+                    : "Unmute and play Christmas music"
+                }
+                title={
+                  isAudioPlaying
+                    ? "Mute holiday chimes"
+                    : "Play synthesized Jingle Bells"
+                }
+                className={`w-6 h-6 rounded-full flex items-center justify-center cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#B9823F]/50 transition-colors ${
+                  isAudioPlaying
+                    ? "bg-[#B9823F]/15 dark:bg-[#C99552]/20 text-accent"
+                    : "text-text-muted hover:text-text-primary hover:bg-black/[0.05] dark:hover:bg-white/[0.08]"
+                }`}
+              >
+                {isAudioPlaying ? (
+                  <Volume2 size={13} strokeWidth={1.75} />
+                ) : (
+                  <VolumeX size={13} strokeWidth={1.75} />
+                )}
+              </motion.button>
+
+              {/* Soft Volume Control */}
+              <div className="flex items-center gap-1.5 pr-1">
+                <input
+                  type="range"
+                  min={0}
+                  max={1}
+                  step={0.05}
+                  value={volume}
+                  onChange={handleVolumeChange}
+                  aria-label="Christmas music volume"
+                  className="w-14 sm:w-16 h-1 rounded-full appearance-none cursor-pointer bg-black/[0.12] dark:bg-white/[0.18] accent-[#B9823F] dark:accent-[#C99552] outline-none focus-visible:ring-2 focus-visible:ring-[#B9823F]/50"
+                />
+                <span className="text-[11px] font-medium text-text-muted tabular-nums w-7 text-right select-none">
+                  {Math.round(volume * 100)}%
+                </span>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        {/* Primary Holiday Mode Toggle Pill (preserved layout & accessibility) */}
         <motion.button
           type="button"
           onClick={toggleChristmas}
           whileTap={shouldReduceMotion ? {} : { scale: 0.96 }}
           aria-pressed={enabled}
-          aria-label={enabled ? "Disable Christmas and snow effect" : "Enable Christmas and snow effect"}
-          title={enabled ? "Turn off holiday snow" : "Turn on holiday snow"}
+          aria-label={
+            enabled
+              ? "Disable Christmas and snow effect"
+              : "Enable Christmas and snow effect"
+          }
+          title={
+            enabled
+              ? "Turn off holiday snow, sleigh, and music"
+              : "Turn on holiday snow, sleigh, and music"
+          }
           className={`flex items-center gap-2.5 px-3.5 py-2 rounded-full border text-xs font-sans font-medium cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#B9823F]/50 backdrop-blur-xl transition-[background-color,border-color,color,box-shadow] duration-200 ${
             enabled
               ? "bg-white/90 dark:bg-[#141418]/90 border-black/[0.1] dark:border-white/[0.14] text-text-primary shadow-[0_8px_24px_rgba(0,0,0,0.08)] dark:shadow-[0_12px_30px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.12)]"
