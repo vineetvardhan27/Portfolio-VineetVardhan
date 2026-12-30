@@ -23,28 +23,24 @@ export const metadata: Metadata = {
 
 const quickLinks = [
   {
-    numeral: "01",
     label: "Featured Work",
     description: "Live case studies, custom PMS & booking engines",
     href: "/#work",
     icon: FolderKanban,
   },
   {
-    numeral: "02",
     label: "Services & Scope",
     description: "Full-stack Next.js, hotel software & cloud platforms",
     href: "/#services",
     icon: Layers,
   },
   {
-    numeral: "03",
     label: "Transparent Pricing",
     description: "Fixed-scope deliverables and clear launch timelines",
     href: "/#pricing",
     icon: CreditCard,
   },
   {
-    numeral: "04",
     label: "Start a Project",
     description: "15-min discovery call & technical feasibility check",
     href: "/#contact",
@@ -65,12 +61,6 @@ export default function NotFound() {
           aria-hidden="true"
         >
           404
-        </div>
-
-        {/* Status Pill Badge */}
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-surface dark:bg-white/[0.04] border border-border/80 dark:border-white/[0.08] text-xs font-sans font-medium text-accent dark:text-[#E5A93C] mb-4 sm:mb-5 shadow-2xs">
-          <span className="w-1.5 h-1.5 rounded-full bg-accent dark:bg-[#E5A93C]" />
-          <span>Error 404 · Destination Not Located</span>
         </div>
 
         {/* Headline */}
@@ -133,14 +123,9 @@ export default function NotFound() {
                       <Icon size={14} />
                     </div>
                     <div className="min-w-0">
-                      <div className="flex items-center gap-1.5">
-                        <span className="font-mono text-[10px] text-accent dark:text-[#E5A93C] font-semibold">
-                          {item.numeral}
-                        </span>
-                        <h2 className="text-[13.5px] font-semibold text-text-primary dark:text-[#F4F4F6] tracking-tight truncate">
-                          {item.label}
-                        </h2>
-                      </div>
+                      <h2 className="text-[13.5px] font-semibold text-text-primary dark:text-[#F4F4F6] tracking-tight truncate">
+                        {item.label}
+                      </h2>
                       <p className="text-[11.5px] text-text-muted dark:text-[#A0A3AC] truncate mt-0.5">
                         {item.description}
                       </p>

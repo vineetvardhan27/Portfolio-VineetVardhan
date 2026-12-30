@@ -32,13 +32,6 @@ export function FinalCTA() {
             className="lg:col-span-5 flex flex-col justify-between"
           >
             <div>
-              {/* Eyebrow with Subtle Status Marker */}
-              <div className="inline-flex items-center gap-2 text-[12px] font-sans font-medium text-accent mb-3.5">
-                <span className="w-1.5 h-1.5 rounded-full bg-accent" />
-                <span>07 · Get in touch</span>
-                <span className="w-8 h-px bg-accent/40 hidden sm:block ml-1" />
-              </div>
-
               {/* Headline with Focal Accent Treatment */}
               <h2 className="text-[28px] sm:text-[36px] md:text-[42px] lg:text-[46px] font-semibold text-text-primary tracking-[-0.04em] leading-[1.08] sm:leading-[1.05]">
                 Have a project in mind? Let&apos;s build{" "}

@@ -56,8 +56,7 @@ function PrincipalAccessCard({
       <div>
         {/* Card Header */}
         <div className="flex flex-wrap items-center justify-between gap-2 pb-4 mb-5 border-b border-black/[0.07] dark:border-white/[0.07]">
-          <div className="flex items-center gap-2.5">
-            <span className="text-xs font-medium text-accent tabular-nums">01</span>
+          <div>
             <span className="text-xs text-text-muted">Operating architecture</span>
           </div>
           <div className="flex items-center gap-1.5 text-xs text-emerald-600 dark:text-emerald-400 font-medium">
@@ -267,8 +266,7 @@ function StagingPipelineCard({
       <div>
         {/* Card Header */}
         <div className="flex items-center justify-between gap-2 pb-4 mb-5 border-b border-black/[0.07] dark:border-white/[0.07]">
-          <div className="flex items-center gap-2.5">
-            <span className="text-xs font-medium text-accent tabular-nums">02</span>
+          <div>
             <span className="text-xs text-text-muted">Delivery pipeline</span>
           </div>
           <button
@@ -412,8 +410,7 @@ function FullStackOwnershipCard({
       <div>
         {/* Card Header */}
         <div className="flex flex-wrap items-center justify-between gap-2 pb-4 mb-5 border-b border-black/[0.07] dark:border-white/[0.07]">
-          <div className="flex items-center gap-2.5">
-            <span className="text-xs font-medium text-accent tabular-nums">03</span>
+          <div>
             <span className="text-xs text-text-muted">Full-stack accountability</span>
           </div>
           <span className="text-xs text-text-muted">Single owner</span>
@@ -531,8 +528,7 @@ function HospitalityDomainCard({
       <div>
         {/* Card Header */}
         <div className="flex items-center justify-between pb-4 mb-5 border-b border-black/[0.07] dark:border-white/[0.07]">
-          <div className="flex items-center gap-2.5">
-            <span className="text-xs font-medium text-accent tabular-nums">04</span>
+          <div>
             <span className="text-xs text-text-muted">Hospitality focus</span>
           </div>
           <span className="text-xs text-accent font-medium">Hotel &amp; PMS proven</span>
@@ -671,11 +667,6 @@ export function WhyWorkWithMe() {
           transition={{ duration: 0.45, ease: APPLE_EASE }}
           className="max-w-3xl mb-12 sm:mb-16"
         >
-          <div className="inline-flex items-center gap-2 text-xs font-medium text-accent mb-3">
-            <span className="w-1.5 h-1.5 rounded-full bg-accent" />
-            <span>05 · Why work with me</span>
-          </div>
-
           <h2 className="text-[28px] sm:text-[36px] md:text-[42px] lg:text-[44px] font-semibold text-text-primary tracking-[-0.03em] leading-[1.08]">
             Senior engineering with direct accountability
           </h2>

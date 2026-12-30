@@ -117,9 +117,6 @@ function DirectBookingModule({
         <div className="lg:col-span-5 flex flex-col justify-between space-y-6">
           <div>
             <div className="flex items-center gap-2.5 mb-3">
-              <span className="font-mono text-xs font-medium text-accent tabular-nums">
-                01
-              </span>
               <span className="text-xs font-mono text-text-muted">
                 Hospitality &amp; direct booking systems
               </span>
@@ -401,10 +398,7 @@ function PMSDominoModule({
       {/* Header + Interactive Trigger */}
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="max-w-lg">
-          <div className="flex items-center gap-2.5 mb-2.5">
-            <span className="font-mono text-xs font-medium text-accent tabular-nums">
-              02
-            </span>
+          <div className="mb-2.5">
             <span className="text-xs font-mono text-text-muted">
               Custom PMS &amp; hotel operations
             </span>
@@ -608,10 +602,7 @@ function SpeedSeoModule({
     <div className="lg:col-span-5 rounded-2xl bg-white dark:bg-[#0E0E10] border border-black/[0.08] dark:border-white/[0.09] p-6 sm:p-8 shadow-[0_8px_28px_rgba(0,0,0,0.03)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] flex flex-col justify-between space-y-6">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <div className="flex items-center gap-2.5 mb-2.5">
-            <span className="font-mono text-xs font-medium text-accent tabular-nums">
-              03
-            </span>
+          <div className="mb-2.5">
             <span className="text-xs font-mono text-text-muted">
               Speed &amp; Google SEO
             </span>
@@ -775,10 +766,7 @@ function RBACHubModule({
         {/* Left: Role Keycard Switcher */}
         <div className="lg:col-span-5 space-y-5">
           <div>
-            <div className="flex items-center gap-2.5 mb-2.5">
-              <span className="font-mono text-xs font-medium text-accent tabular-nums">
-                04
-              </span>
+            <div className="mb-2.5">
               <span className="text-xs font-mono text-text-muted">
                 Interactive web apps &amp; SaaS
               </span>
@@ -914,10 +902,6 @@ export function Services() {
           transition={{ duration: 0.45, ease: APPLE_EASE }}
           className="max-w-2xl mb-12 sm:mb-16"
         >
-          <div className="inline-flex items-center gap-2 text-xs font-sans font-medium text-accent mb-3">
-            <span className="w-1.5 h-1.5 rounded-full bg-accent" />
-            <span>02 · Services &amp; expertise</span>
-          </div>
           <h2 className="text-[28px] sm:text-[36px] md:text-[42px] lg:text-[44px] font-semibold text-text-primary tracking-[-0.03em] leading-[1.08]">
             Specialized engineering for ambitious businesses
           </h2>

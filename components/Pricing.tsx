@@ -67,12 +67,8 @@ export function Pricing() {
             transition={{ duration: 0.5, ease: APPLE_EASE }}
             className="max-w-xl"
           >
-            <div className="flex flex-wrap items-center gap-2.5 mb-3.5">
-              <div className="inline-flex items-center gap-2 text-xs font-sans font-medium text-accent">
-                <span className="w-1.5 h-1.5 rounded-full bg-accent" />
-                <span>03 · Transparent pricing</span>
-              </div>
-              <span className="text-xs font-sans font-medium px-2.5 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-emerald-600 dark:text-emerald-400">
+            <div className="mb-3.5">
+              <span className="inline-block text-xs font-sans font-medium px-2.5 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-emerald-600 dark:text-emerald-400">
                 Holiday offer · 15% off
               </span>
             </div>

@@ -82,10 +82,6 @@ export function Process() {
       <div className="pt-20 pb-10 sm:pt-28 sm:pb-14 border-t border-border/80 dark:border-white/[0.08]">
         <div className="container-custom">
           <div className="max-w-3xl">
-            <div className="inline-flex items-center gap-2 text-[12px] font-sans font-medium text-accent mb-3.5">
-              <span className="w-1.5 h-1.5 rounded-full bg-accent" />
-              <span>04 · Work process</span>
-            </div>
             <h2 className="text-[28px] sm:text-[36px] md:text-[42px] lg:text-[46px] font-semibold text-text-primary tracking-[-0.03em] leading-[1.08] sm:leading-[1.05]">
               From chaos to a live hotel booking engine.
             </h2>
@@ -1057,9 +1053,6 @@ function ProcessReducedMotionFallback() {
           className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center border-b border-border/80 dark:border-white/10 pb-12 last:border-b-0"
         >
           <div className="lg:col-span-6 space-y-4">
-            <span className="text-[13px] font-medium text-accent">
-              Stage 0{idx + 1}
-            </span>
             <h3 className="text-[36px] sm:text-[44px] font-semibold text-text-primary tracking-tight leading-none">
               {st.word}
             </h3>
@@ -1144,10 +1137,7 @@ function ProcessRouteVariant({
               className="p-6 rounded-xl border border-border/80 dark:border-white/10 bg-card shadow-xs flex flex-col justify-between"
             >
               <div>
-                <span className="text-[12px] font-medium text-accent">
-                  Stage 0{i + 1}
-                </span>
-                <h3 className="text-[28px] font-semibold text-text-primary tracking-tight mt-1">
+                <h3 className="text-[28px] font-semibold text-text-primary tracking-tight">
                   {st.word}
                 </h3>
                 <p className="text-[15px] font-medium text-text-primary mt-2">
@@ -1193,10 +1183,7 @@ function ProcessRouteVariant({
             transition={{ duration: 0.5, ease: CUBIC_EASE }}
             className="p-5 rounded-xl border border-border dark:border-white/10 bg-card"
           >
-            <span className="text-[12px] font-medium text-accent">
-              Stage 0{i + 1}
-            </span>
-            <h3 className="text-[26px] font-semibold text-text-primary tracking-tight mt-1">
+            <h3 className="text-[26px] font-semibold text-text-primary tracking-tight">
               {st.word}
             </h3>
             <p className="text-[16px] font-medium text-text-primary mt-2">

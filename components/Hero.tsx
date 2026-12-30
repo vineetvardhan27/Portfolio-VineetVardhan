@@ -5,7 +5,6 @@ import { HeroCarousel } from "./HeroCarousel";
 
 export const COPY_VARIANTS = {
   A: {
-    eyebrow: "Hospitality & direct booking systems",
     h1: {
       line1: "Hotel websites that",
       line2BeforeAccent: "take",
@@ -15,7 +14,6 @@ export const COPY_VARIANTS = {
     sub: "I build websites and booking systems for hotels, resorts and travel businesses in India so guests book directly on your site, not through an OTA that keeps up to 25% of every stay.",
   },
   B: {
-    eyebrow: "Direct channel engineering",
     h1: {
       line1: "Your own site should be",
       line2BeforeAccent: "your",
@@ -25,7 +23,6 @@ export const COPY_VARIANTS = {
     sub: "I design and build hotel websites, booking flows and property management software. One engineer, from first call to launch.",
   },
   C: {
-    eyebrow: "Independent hospitality software",
     h1: {
       line1: "Fewer OTA commissions,",
       line2BeforeAccent: "",
@@ -57,19 +54,7 @@ export function Hero() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
           {/* Left Column: Deliberate editorial reading flow */}
           <div className="lg:col-span-6 flex flex-col items-start w-full">
-            {/* 1. Quiet Context Anchor */}
-            <div
-              className="inline-flex items-center gap-2 text-[13px] font-medium text-text-secondary mb-4 animate-hero-enter"
-              style={{ "--hero-delay": "0ms" } as React.CSSProperties}
-            >
-              <span
-                className="w-1.5 h-1.5 rounded-full bg-accent shrink-0"
-                aria-hidden="true"
-              />
-              <span>{copy.eyebrow}</span>
-            </div>
-
-            {/* 2. Balanced Two-Line Display Headline */}
+            {/* 1. Balanced Two-Line Display Headline */}
             <HeroAnimatedHeadline
               line1={copy.h1.line1}
               line2BeforeAccent={copy.h1.line2BeforeAccent}
@@ -77,18 +62,18 @@ export function Hero() {
               line2AfterAccent={copy.h1.line2AfterAccent}
             />
 
-            {/* 3. Concise Value Narrative */}
+            {/* 2. Concise Value Narrative */}
             <p
               className="mt-4 text-[16px] sm:text-[17.5px] text-text-secondary max-w-[46ch] leading-[1.6] font-normal animate-hero-enter"
-              style={{ "--hero-delay": "145ms" } as React.CSSProperties}
+              style={{ "--hero-delay": "110ms" } as React.CSSProperties}
             >
               {copy.sub}
             </p>
 
-            {/* 4. Sculpted Dual Action Row + Calm Reassurance */}
+            {/* 3. Sculpted Dual Action Row + Calm Reassurance */}
             <div
               className="mt-7 w-full sm:w-auto animate-hero-enter"
-              style={{ "--hero-delay": "205ms" } as React.CSSProperties}
+              style={{ "--hero-delay": "170ms" } as React.CSSProperties}
             >
               <div className="flex flex-col sm:flex-row sm:items-center gap-3 w-full sm:w-auto">
                 <a

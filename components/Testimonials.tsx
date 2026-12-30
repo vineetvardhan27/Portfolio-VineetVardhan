@@ -33,11 +33,6 @@ export function Testimonials() {
           transition={{ duration: 0.5, ease: EASE_OUT_EXPO }}
           className="max-w-3xl mb-12 sm:mb-16"
         >
-          <div className="inline-flex items-center gap-2 text-[12px] font-sans font-medium text-accent dark:text-[#E5A93C] mb-3.5">
-            <span className="w-1.5 h-1.5 rounded-full bg-accent dark:bg-[#E5A93C]" />
-            <span>06 · Client feedback</span>
-          </div>
-
           <h2 className="text-[28px] sm:text-[36px] md:text-[42px] lg:text-[46px] font-semibold text-text-primary dark:text-[#F4F4F6] tracking-[-0.04em] leading-[1.08] sm:leading-[1.05]">
             Trusted by businesses to deliver results.
           </h2>

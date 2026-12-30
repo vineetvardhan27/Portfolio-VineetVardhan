@@ -9,7 +9,6 @@ import {
   ExternalLink,
   CheckCircle2,
   Code2,
-  TrendingUp,
   Sparkles,
   Layers,
   ArrowUpRight,
@@ -246,12 +245,8 @@ export default function CaseStudyPage({ params }: CaseStudyProps) {
             {/* Left / Main Column: Challenge, Solution, Deliverables, Outcome */}
             <div className="lg:col-span-8 space-y-10 sm:space-y-12">
               
-              {/* Phase 01: The Challenge */}
+              {/* The Challenge */}
               <section className="p-6 sm:p-8 rounded-2xl bg-card dark:bg-[#121318] border border-border/80 dark:border-white/[0.08] space-y-3.5 shadow-xs">
-                <div className="inline-flex items-center gap-2 text-xs font-mono font-semibold uppercase tracking-[0.05em] text-accent dark:text-[#E5A93C]">
-                  <span className="w-1.5 h-1.5 rounded-full bg-accent dark:bg-[#E5A93C]" />
-                  <span>Phase 01 · The Problem Context</span>
-                </div>
                 <h2 className="text-2xl sm:text-[26px] font-semibold text-text-primary dark:text-[#F4F4F6] tracking-[-0.03em] leading-snug">
                   The Operational Challenge
                 </h2>
@@ -260,12 +255,8 @@ export default function CaseStudyPage({ params }: CaseStudyProps) {
                 </p>
               </section>
 
-              {/* Phase 02: The Solution */}
+              {/* The Solution */}
               <section className="p-6 sm:p-8 rounded-2xl bg-card dark:bg-[#121318] border border-border/80 dark:border-white/[0.08] space-y-3.5 shadow-xs">
-                <div className="inline-flex items-center gap-2 text-xs font-mono font-semibold uppercase tracking-[0.05em] text-accent dark:text-[#E5A93C]">
-                  <span className="w-1.5 h-1.5 rounded-full bg-accent dark:bg-[#E5A93C]" />
-                  <span>Phase 02 · Engineered Architecture</span>
-                </div>
                 <h2 className="text-2xl sm:text-[26px] font-semibold text-text-primary dark:text-[#F4F4F6] tracking-[-0.03em] leading-snug">
                   The Custom Solution
                 </h2>
@@ -274,12 +265,8 @@ export default function CaseStudyPage({ params }: CaseStudyProps) {
                 </p>
               </section>
 
-              {/* Phase 03: Key Architectural Deliverables */}
+              {/* Key Architectural Deliverables */}
               <section className="space-y-4">
-                <div className="inline-flex items-center gap-2 text-xs font-mono font-semibold uppercase tracking-[0.05em] text-accent dark:text-[#E5A93C]">
-                  <span className="w-1.5 h-1.5 rounded-full bg-accent dark:bg-[#E5A93C]" />
-                  <span>Phase 03 · Core Deliverables</span>
-                </div>
                 <h2 className="text-2xl sm:text-[26px] font-semibold text-text-primary dark:text-[#F4F4F6] tracking-[-0.03em] leading-snug">
                   Key Deliverables &amp; Features
                 </h2>
@@ -302,12 +289,8 @@ export default function CaseStudyPage({ params }: CaseStudyProps) {
                 </div>
               </section>
 
-              {/* Phase 04: The Business Outcome */}
+              {/* The Business Outcome */}
               <section className="p-6 sm:p-8 rounded-2xl bg-gradient-to-br from-card via-card to-accent/[0.04] dark:from-[#121318] dark:via-[#121318] dark:to-[#E5A93C]/[0.06] border border-accent/30 dark:border-[#E5A93C]/35 space-y-3.5 shadow-xs">
-                <div className="inline-flex items-center gap-2 text-xs font-mono font-semibold uppercase tracking-[0.05em] text-accent dark:text-[#E5A93C]">
-                  <TrendingUp size={14} className="text-accent dark:text-[#E5A93C]" />
-                  <span>Phase 04 · Business Outcome &amp; ROI</span>
-                </div>
                 <h2 className="text-2xl sm:text-[26px] font-semibold text-text-primary dark:text-[#F4F4F6] tracking-[-0.03em] leading-snug">
                   Measurable Impact
                 </h2>
