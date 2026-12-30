@@ -75,7 +75,7 @@ export function Nav() {
     <header className="fixed top-2.5 sm:top-4 lg:top-5 left-0 right-0 z-50 flex flex-col items-center px-3 sm:px-5 lg:px-6 pointer-events-none transition-all duration-300">
       {/* Floating Pill Capsule */}
       <div
-        className={`pointer-events-auto w-full max-w-[1220px] rounded-full transition-all duration-300 ease-out flex items-center justify-between px-3 sm:px-4.5 lg:px-5 py-2 sm:py-2.5 border ${
+        className={`pointer-events-auto w-full max-w-[1220px] rounded-full transition-all duration-300 ease-out flex items-center justify-between pl-2 pr-3 sm:pl-2.5 sm:pr-4.5 lg:pl-3 lg:pr-5 py-1.5 sm:py-2 border ${
           isScrolled
             ? "bg-gradient-to-b from-white/96 via-[#FAF9F6]/92 to-[#F2EFE9]/88 dark:from-[#17181F]/95 dark:via-[#111217]/90 dark:to-[#0B0C0E]/86 border-black/[0.1] dark:border-white/[0.12] shadow-[0_14px_40px_-4px_rgba(0,0,0,0.1),0_4px_12px_-2px_rgba(0,0,0,0.06),inset_0_1px_1.5px_0_rgba(255,255,255,0.98)] dark:shadow-[0_18px_48px_-4px_rgba(0,0,0,0.8),0_4px_14px_-2px_rgba(0,0,0,0.5),inset_0_1px_1.5px_0_rgba(255,255,255,0.16),inset_0_1px_0_0_rgba(201,149,82,0.22)]"
             : "bg-gradient-to-b from-white/88 via-[#FAF9F6]/82 to-[#F3F0EA]/76 dark:from-[#15161C]/88 dark:via-[#101115]/82 dark:to-[#0B0C0E]/78 border-black/[0.07] dark:border-white/[0.09] shadow-[0_10px_30px_-5px_rgba(0,0,0,0.06),0_2px_8px_-2px_rgba(0,0,0,0.04),inset_0_1px_1.5px_0_rgba(255,255,255,0.92)] dark:shadow-[0_12px_36px_-4px_rgba(0,0,0,0.65),0_3px_10px_-2px_rgba(0,0,0,0.4),inset_0_1px_1.5px_0_rgba(255,255,255,0.12),inset_0_1px_0_0_rgba(201,149,82,0.16)]"
@@ -84,28 +84,22 @@ export function Nav() {
         {/* Brand / Logo */}
         <Link
           href="/"
-          className="flex items-center gap-2.5 sm:gap-3 group py-0.5 select-none shrink-0"
+          className="flex items-center gap-2.5 sm:gap-3 group select-none shrink-0"
           aria-label="Vineet Vardhan - Home"
         >
-          <div className="w-8 h-8 rounded-full overflow-hidden border border-black/10 dark:border-white/10 shadow-2xs group-hover:border-accent/40 transition-colors duration-200 shrink-0 ring-1 ring-black/[0.04] dark:ring-white/[0.08]">
+          <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-full overflow-hidden border border-black/10 dark:border-white/10 shadow-2xs group-hover:border-accent/40 transition-colors duration-200 shrink-0 ring-1 ring-black/[0.04] dark:ring-white/[0.08]">
             <img
               src="/avatar.png"
               alt="Vineet Vardhan | Freelance Developer & AI Solutions"
-              width={32}
-              height={32}
+              width={44}
+              height={44}
               decoding="async"
               className="w-full h-full object-cover"
             />
           </div>
-          <div className="flex flex-col">
-            <span className="text-[13.5px] sm:text-[14px] font-semibold tracking-[-0.01em] text-text-primary group-hover:text-accent transition-colors leading-tight">
-              Vineet Vardhan
-            </span>
-            <span className="text-[11px] text-text-muted flex items-center gap-1.5 font-sans font-normal mt-0.5">
-              <span className="inline-block w-1.5 h-1.5 rounded-full bg-success shrink-0" />
-              Available for projects
-            </span>
-          </div>
+          <span className="text-[13.5px] sm:text-[14px] font-semibold tracking-[-0.01em] text-text-primary group-hover:text-accent transition-colors leading-tight">
+            Vineet Vardhan
+          </span>
         </Link>
 
         {/* Desktop Nav Links */}

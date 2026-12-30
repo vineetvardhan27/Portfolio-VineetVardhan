@@ -12,12 +12,12 @@ export function Footer() {
           {/* Brand Col */}
           <div className="md:col-span-2 flex flex-col gap-3">
             <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-full overflow-hidden border border-border shrink-0">
+              <div className="w-10 h-10 rounded-full overflow-hidden border border-border shrink-0">
                 <img
                   src="/avatar.png"
                   alt="Vineet Vardhan | Freelance Developer & AI Solutions"
-                  width={32}
-                  height={32}
+                  width={40}
+                  height={40}
                   loading="lazy"
                   decoding="async"
                   className="w-full h-full object-cover"

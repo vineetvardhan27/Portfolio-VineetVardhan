@@ -5,11 +5,11 @@ def generate_circular_icons():
     fav = Image.open('Favicon.jpeg').convert('RGB')
     w, h = fav.size
 
-    # Square crop 840x840 centered at x=494, y=480
-    # Head fills ~80% of diameter with proportional 35px hair margin and 125px neck/collar anchor
-    crop_x = 74
-    crop_y = 60
-    crop_size = 840
+    # Square crop 960x960 centered at x=494, y=535
+    # Frames full head, full chin/beard, and subtle collar anchor inside the circle
+    crop_x = 14
+    crop_y = 55
+    crop_size = 960
     crop = fav.crop((crop_x, crop_y, crop_x + crop_size, crop_y + crop_size))
 
     # 4x supersampled circular mask for ultra-smooth antialiasing
