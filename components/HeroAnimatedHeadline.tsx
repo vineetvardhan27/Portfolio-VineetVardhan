@@ -12,13 +12,21 @@ export function HeroAnimatedHeadline({
   line1,
   accentWord,
   line2AfterAccent,
-}: HeroAnimatedHeadlineProps) {
+  line2BeforeAccent,
+}: HeroAnimatedHeadlineProps & { line2BeforeAccent?: string }) {
   return (
-    <h1 className="text-[clamp(2.5rem,5.2vw,4.5rem)] font-semibold text-text-primary tracking-[-0.025em] leading-[1.05] max-w-2xl">
-      <span className="block animate-hero-line-1 motion-reduce:animate-none">
-        {line1}
+    <h1 className="text-[clamp(2.125rem,3.65vw,3.25rem)] font-semibold text-text-primary tracking-[-0.03em] leading-[1.06] max-w-[19ch]">
+      <span
+        className="block animate-hero-enter"
+        style={{ "--hero-delay": "40ms" } as React.CSSProperties}
+      >
+        {line1}{" "}
       </span>
-      <span className="block mt-1 animate-hero-line-2 motion-reduce:animate-none">
+      <span
+        className="block mt-1 animate-hero-enter"
+        style={{ "--hero-delay": "95ms" } as React.CSSProperties}
+      >
+        {line2BeforeAccent ? `${line2BeforeAccent} ` : null}
         <span className="text-accent">{accentWord}</span> {line2AfterAccent}
       </span>
     </h1>

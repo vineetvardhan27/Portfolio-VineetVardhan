@@ -122,11 +122,8 @@ export function Footer() {
           </div>
         </div>
 
-        <div className="mt-12 pt-8 border-t border-border flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-text-muted">
+        <div className="mt-12 pt-8 border-t border-border flex items-center justify-center sm:justify-start text-xs text-text-muted">
           <p>© {currentYear} Vineet Vardhan. All rights reserved.</p>
-          <p className="flex items-center gap-1">
-            Built with Next.js 14, Tailwind CSS & Framer Motion
-          </p>
         </div>
       </div>
     </footer>

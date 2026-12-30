@@ -281,7 +281,7 @@ export function HeroCarousel() {
                 aria-roledescription="slide"
                 aria-label={!isDuplicate ? `${realIndex + 1} of 3: ${project.name}` : undefined}
                 aria-hidden={isDuplicate ? "true" : undefined}
-                className="flex-[0_0_78vw] max-w-[320px] md:max-w-none md:flex-[0_0_60vw] lg:flex-[0_0_380px] px-2"
+                className="flex-[0_0_78vw] max-w-[320px] md:max-w-none md:flex-[0_0_60vw] lg:flex-[0_0_360px] px-2"
                 style={{ transformStyle: "preserve-3d" }}
               >
                 <div
@@ -378,11 +378,10 @@ export function HeroCarousel() {
                 className="relative py-3 px-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-full"
               >
                 <span
-                  className={`block h-2 rounded-full transition-all duration-300 ${
-                    isActive
-                      ? "w-6 bg-accent"
-                      : "w-2 bg-text-muted/30 hover:bg-text-muted/60"
-                  }`}
+                  className={`block h-2 rounded-full transition-[width,background-color] duration-300 ${isActive
+                    ? "w-6 bg-accent"
+                    : "w-2 bg-text-muted/30 hover:bg-text-muted/60"
+                    }`}
                 />
               </button>
             );
