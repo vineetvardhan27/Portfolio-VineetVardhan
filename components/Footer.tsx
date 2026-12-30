@@ -1,6 +1,7 @@
 import React from "react";
 import Link from "next/link";
-import { ArrowUpRight, Github, Linkedin, Twitter, Mail } from "lucide-react";
+import { ArrowUpRight, Github, Linkedin, Mail } from "lucide-react";
+import { FooterSnake } from "./FooterSnake";
 
 export function Footer() {
   const currentYear = new Date().getFullYear();
@@ -33,6 +34,7 @@ export function Footer() {
             <div className="flex items-center gap-3 mt-2 text-text-muted">
               <span className="text-xs">Based in India • Serving Global Clients</span>
             </div>
+            <FooterSnake />
           </div>
 
           {/* Navigation Links */}
